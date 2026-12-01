@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { referencePdfPage } from "@/lib/agent-reference-location";
 import { ContentItem, EmptyState, buildFileUrl, formatFileSize, DownloadLink } from "./utils";
 import { FileText, FileSpreadsheet, File } from "lucide-react";
 import { useSetPageContext } from "@/hooks/common/usePageContext";
@@ -10,6 +12,8 @@ interface DocumentRendererProps {
 }
 
 export function DocumentRenderer({ content }: DocumentRendererProps) {
+  const searchParams = useSearchParams();
+  const sourcePage = referencePdfPage(content.id, searchParams.get("contentId"), searchParams.get("sourcePage"));
   const [iframeError, setIframeError] = useState(false);
   const { patchPageContext } = useSetPageContext();
 
@@ -77,7 +81,7 @@ export function DocumentRenderer({ content }: DocumentRendererProps) {
       {isPdf && !iframeError && (
         <div className="border border-slate-200 dark:border-blue-500/10 rounded-2xl overflow-hidden bg-slate-100 dark:bg-[#0D192E]">
           <iframe
-            src={`${docUrl}#view=FitH`}
+            src={`${docUrl.split("#")[0]}#${sourcePage ? `page=${sourcePage}&` : ""}view=FitH`}
             className="w-full h-[600px]"
             title={fileName}
             onError={() => setIframeError(true)}

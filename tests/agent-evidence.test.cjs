@@ -2,7 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const { sourceLoader } = require("./helpers/load-source.cjs");
 
-test("references display only cited sources while preserving their original numbers", () => {
+test("cited source selection preserves original numbers for badges and saved notes", () => {
   const { selectCitedReferences } = sourceLoader()("src/lib/agent-citations.ts");
   const refs = Array.from({ length: 23 }, (_, i) => ({ title: `Source ${i + 1}`, content: "Source text", relevance_score: .8 }));
   const selected = selectCitedReferences("Agent [ref 5], rewards [3], exploration [ref 12]. `array[1]` ```python\na[2]\n```", refs);

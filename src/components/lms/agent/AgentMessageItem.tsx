@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, memo } from "react";
 import { cn } from "@/lib/utils";
 import { selectCitedReferences } from "@/lib/agent-citations";
-import { Wrench, Check, AlertCircle, ChevronDown, ChevronRight, Cpu, Layers, Sparkles, BookmarkPlus, Loader2, Copy, ThumbsUp, ThumbsDown, RefreshCw, BookOpen, ExternalLink, AlertTriangle, Zap, Compass, Brain } from "lucide-react";
+import { Wrench, Check, AlertCircle, ChevronDown, ChevronRight, Cpu, Layers, Sparkles, BookmarkPlus, Loader2, Copy, ThumbsUp, ThumbsDown, RefreshCw, BookOpen, AlertTriangle, Zap, Compass, Brain } from "lucide-react";
 import type { AgentMessage, AIReference, HITLRequestData } from "@/types";
 import { AgentThinkingIndicator } from "./AgentThinkingIndicator";
 import { ClarificationCard } from "./ClarificationCard";
@@ -16,6 +16,7 @@ import { SaveToWorkspaceButton } from "@/features/workspace/components/SaveToWor
 import { mentorNoteSources, mentorNoteTitle } from "@/features/workspace/utils/mentorNote";
 import { lmsService } from "@/services/lms/lmsService";
 import { usePageContext } from "@/hooks/common/usePageContext";
+import { ReferencePreview } from "./ReferencePreview";
 
 interface AgentMessageItemProps {
   message: AgentMessage;
@@ -229,9 +230,11 @@ export const AgentMessageItem = memo(function AgentMessageItem({
           </div>
         )}
 
-        {!isUser && !message.isStreaming && citedReferences.length > 0 && (
+        {!isUser && !message.isStreaming && !!message.references?.length && (
           <ReferencesList
-            references={citedReferences}
+            references={message.references}
+            citedReferences={citedReferences}
+            readOnly={readOnly}
             expanded={showReferences}
             onToggle={() => setShowReferences((v) => !v)}
           />
@@ -562,13 +565,19 @@ export const AgentMessageItem = memo(function AgentMessageItem({
  */
 function ReferencesList({
   references,
+  citedReferences,
+  readOnly,
   expanded,
   onToggle,
 }: {
   references: AIReference[];
+  citedReferences: AIReference[];
+  readOnly?: boolean;
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const [preview, setPreview] = useState<AIReference | null>(null);
+  const citedNumbers = new Set(citedReferences.map(ref => ref.citation_number));
   if (!references.length) return null;
 
   return (
@@ -577,7 +586,8 @@ function ReferencesList({
         type="button"
         onClick={onToggle}
         className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium text-slate-400 hover:bg-slate-100 hover:text-blue-600 dark:hover:bg-[#162644] dark:hover:text-cyan-400 transition-colors cursor-pointer active:scale-95"
-        title="Nguồn được trích dẫn trong câu trả lời"
+        title="Nguồn đã truy xuất; các nguồn được trích dẫn có nhãn riêng"
+        aria-expanded={expanded}
       >
         <BookOpen className="h-3.5 w-3.5" />
         <span>Nguồn tham chiếu ({references.length})</span>
@@ -595,23 +605,10 @@ function ReferencesList({
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    {isWeb && ref.url ? (
-                      <a
-                        href={ref.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="font-semibold text-blue-600 hover:underline dark:text-cyan-400 line-clamp-1"
-                      >
-                        {ref.title}
-                      </a>
-                    ) : (
-                      <span className="font-semibold text-slate-700 dark:text-slate-200 line-clamp-1">
-                        {ref.title}
-                      </span>
-                    )}
-                    {isWeb && ref.url && (
-                      <ExternalLink className="h-3 w-3 flex-shrink-0 text-slate-400" />
-                    )}
+                    <button type="button" onClick={() => setPreview(ref)} className="text-left font-semibold text-blue-600 hover:underline focus-visible:underline dark:text-cyan-400 line-clamp-1" aria-label={`Xem nguồn ${ref.citation_number ?? i + 1}: ${ref.title}`}>
+                      {ref.title}
+                    </button>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400">{citedNumbers.has(ref.citation_number ?? i + 1) ? "Đã trích dẫn" : "Đã truy xuất"}</span>
                     <span
                       className={cn(
                         "rounded px-1 py-px text-[10px] font-semibold uppercase",
@@ -642,6 +639,7 @@ function ReferencesList({
           })}
         </ol>
       )}
+      <ReferencePreview reference={preview} onClose={() => setPreview(null)} readOnly={readOnly} />
     </div>
   );
 }
