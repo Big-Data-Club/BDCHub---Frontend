@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { AIReference } from "@/types";
-import { positiveSourceId } from "@/lib/agent-reference-location";
+import { positiveSourceId, referenceTimeRange } from "@/lib/agent-reference-location";
 import { resolveReferenceLocation, type ReferenceLocation } from "@/services/lms/referenceService";
 
 type PreviewState = { status: "loading" | "ready" | "unavailable"; location?: ReferenceLocation; reference?: AIReference | null };
@@ -17,7 +17,7 @@ export function useReferencePreview(reference: AIReference | null, readOnly: boo
       setState({ status: "ready", reference });
       return;
     }
-    resolveReferenceLocation(reference.content_id!, reference.page_number).then(
+    resolveReferenceLocation(reference.content_id!, reference.page_number, referenceTimeRange(reference.start_time_sec, reference.end_time_sec)).then(
       location => { if (active) setState({ status: "ready", location, reference }); },
       () => { if (active) setState({ status: "unavailable", reference }); },
     );

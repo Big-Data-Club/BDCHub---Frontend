@@ -170,6 +170,9 @@ export interface AIReference {
   content: string;
   relevance_score: number;
   source_type: "material" | "web";
+  media_type?: string;
+  start_time_sec?: number;
+  end_time_sec?: number;
   url?: string;
   page_number?: number;
   content_id?: number;

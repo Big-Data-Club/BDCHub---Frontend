@@ -43,6 +43,46 @@ test("PDF page anchors only apply to the selected source lesson", () => {
   }
 });
 
+test("video anchors preserve zero and fractional timestamps and reject invalid input", () => {
+  assert.deepEqual(helpers.referenceTimeRange(0, 10.5), { start: 0, end: 10.5 });
+  assert.deepEqual(helpers.referenceTimeRange(90, 30), { start: 90 });
+  for (const value of [null, undefined, "", "-1", Infinity, NaN, "3&script=x", "1e4"]) {
+    assert.equal(helpers.referenceTimeRange(value), undefined);
+  }
+  assert.equal(helpers.referenceVideoRange(1772, "1771", "90", "100"), undefined);
+  assert.deepEqual(helpers.referenceVideoRange(1771, "1771", "90", "100"), { start: 90, end: 100 });
+  assert.equal(helpers.referenceLessonUrl(27, 1771, undefined, { start: 0, end: 10 }),
+    "/lms/student/courses/27/learn?contentId=1771&sourceStart=0&sourceEnd=10");
+  assert.equal(helpers.formatReferenceTime(3671.9), "1:01:11");
+});
+
+test("only a canonical video lesson receives a video time anchor", async () => {
+  for (const type of ["VIDEO", "DOCUMENT"]) {
+    const resolve = resolver({
+      getContent: async id => ({ data: { id, section_id: 12, title: "Lesson", type } }),
+      getSection: async id => ({ data: { id, course_id: 27, title: "Chapter" } }),
+      getCourse: async id => ({ data: { id, title: "Course" } }),
+    });
+    const result = await resolve(1771, undefined, { start: 90, end: 100 });
+    assert.equal(result.href.includes("sourceStart=90"), type === "VIDEO");
+  }
+});
+
+test("video renderer seeks embeds and accepts uploaded files without a separate video URL", () => {
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const { sourceLoader } = require("./helpers/load-source.cjs");
+  const { VideoRenderer } = sourceLoader({
+    "next/navigation": { useSearchParams: () => new URLSearchParams("contentId=1771&sourceStart=90&sourceEnd=100") },
+    "@/hooks/common/usePageContext": { useSetPageContext: () => ({ patchPageContext() {} }) },
+  })("src/components/lms/student/content-renderers/VideoRenderer.tsx");
+  const render = content => renderToStaticMarkup(React.createElement(VideoRenderer, { content: { id: 1771, title: "Lecture", ...content } }));
+  assert.match(render({ metadata: { video_url: "https://www.youtube.com/watch?v=abcdefghijk" } }), /embed\/abcdefghijk\?start=90/);
+  assert.match(render({ metadata: { video_url: "https://vimeo.com/12345" } }), /video\/12345#t=90s/);
+  assert.match(render({ file_path: "serve/lecture.mp4" }), /<video[^>]*src="\/files\/serve\/lecture.mp4"/);
+  assert.doesNotMatch(render({ id: 1772, metadata: { video_url: "https://vimeo.com/12345" } }), /#t=/);
+});
+
 test("preview resolves canonical course hierarchy only on demand and returns no file URL", async () => {
   const calls = [];
   const resolve = resolver({
