@@ -7,15 +7,18 @@ import dynamic from "next/dynamic";
 import {
   BrainCircuit,
   Filter, Maximize2, Minimize2, RefreshCw,
-  Search, X, Link2, BookOpen, ExternalLink
+  X, Link2
 } from "lucide-react";
 import aiService, {
   KnowledgeGraphResponse,
 } from "@/services/ai/aiService";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card, CardContent } from "@/components/ui/card";
+import { GraphIndexInspector } from "./GraphIndexInspector";
+import { GraphChunkCard } from "./GraphChunkCard";
+import { ReferencePreview } from "@/components/lms/agent/ReferencePreview";
+import type { AIReference } from "@/types";
+
 import { SearchBar } from "@/components/lms/shared";
 
 // ── Canvas graph (no SSR) ─────────────────────────────────────────────────────
@@ -77,6 +80,11 @@ export default function GlobalKnowledgeGraphPanel({
   const [, setHoveredLink] = useState<any | null>(null);
   const [nodeChunks, setNodeChunks] = useState<any[]>([]);
   const [loadingChunks, setLoadingChunks] = useState(false);
+  const [inspectionNodeIds, setInspectionNodeIds] = useState<number[] | null>(null);
+  const [chunkPreview, setChunkPreview] = useState<AIReference | null>(null);
+  const chunkEpoch = useRef(0);
+  useEffect(() => { chunkEpoch.current++; setSelectedNode(null); setNodeChunks([]); }, [inspectionNodeIds, courseId]);
+  useEffect(() => () => { chunkEpoch.current++; }, []);
 
   const graphRef = useRef<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -98,7 +106,7 @@ export default function GlobalKnowledgeGraphPanel({
 
     const sq = search.toLowerCase();
     const filteredNodes = raw.nodes.filter(n => {
-      if (!nodeSet.has(n.id)) return false;
+      if (!nodeSet.has(n.id) || (inspectionNodeIds !== null && !inspectionNodeIds.includes(n.id))) return false;
       if (sq && !(n.name_vi ?? n.name).toLowerCase().includes(sq)) return false;
       return true;
     });
@@ -114,7 +122,7 @@ export default function GlobalKnowledgeGraphPanel({
     });
 
     return { nodes: filteredNodes, links: filteredLinks };
-  }, [raw, selectedCourses, search, minStrength, showCrossOnly]);
+  }, [raw, selectedCourses, search, minStrength, showCrossOnly, inspectionNodeIds]);
 
   // ── Effects & Handlers ─────────────────────────────────────────────────────
   const fetchGraph = useCallback(async () => {
@@ -144,6 +152,7 @@ export default function GlobalKnowledgeGraphPanel({
   }, []);
 
   const handleNodeClick = useCallback(async (node: any) => {
+    const epoch = ++chunkEpoch.current;
     setSelectedNode(node);
     setNodeChunks([]);
     if (graphRef.current) {
@@ -154,8 +163,9 @@ export default function GlobalKnowledgeGraphPanel({
       setLoadingChunks(true);
       try {
         const chunks = await aiService.getNodeChunks(node.course_id, node.id);
-        setNodeChunks(chunks ?? []);
-      } catch { /* ignore */ } finally { setLoadingChunks(false); }
+        if (epoch === chunkEpoch.current) setNodeChunks(chunks ?? []);
+      } catch { /* Existing empty state remains available. */ }
+      finally { if (epoch === chunkEpoch.current) setLoadingChunks(false); }
     }
   }, []);
 
@@ -168,8 +178,8 @@ export default function GlobalKnowledgeGraphPanel({
 
   // ── Render ─────────────────────────────────────────────────────────────────
   const wrapperCls = cn(
-    "flex h-[80vh] w-full border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-950 font-sans shadow-xl relative transition-all duration-300",
-    fullscreen ? "fixed inset-4 z-[9999] h-[calc(100vh-32px)]" : "w-full"
+    "flex min-h-0 flex-1 w-full border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden bg-slate-50 dark:bg-slate-950 font-sans shadow-xl relative transition-all duration-300",
+    "w-full"
   );
 
     const [linkingGlobal, setLinkingGlobal] = useState(false);
@@ -192,6 +202,9 @@ export default function GlobalKnowledgeGraphPanel({
     };
 
     return (
+      <div className={cn("flex min-h-0 flex-col", fullscreen ? "fixed inset-4 z-40 h-[calc(100dvh-32px)]" : "h-[72dvh]")}>
+        <GraphIndexInspector courseId={isGlobal ? undefined : courseId} nodes={raw?.nodes || []} onFilter={setInspectionNodeIds} />
+        <ReferencePreview reference={chunkPreview} onClose={() => setChunkPreview(null)} />
       <div className={wrapperCls}>
   
         {/* Feedback Alert for Link Global */}
@@ -207,7 +220,7 @@ export default function GlobalKnowledgeGraphPanel({
         {/* ── Area: Graph Canvas ── */}
         <div
           ref={containerRef}
-          className={cn("relative h-full overflow-hidden z-0 transition-all duration-500", selectedNode ? "w-2/3 border-r border-slate-200 dark:border-slate-800" : "w-full")}
+          className={cn("relative h-full overflow-hidden z-0 transition-all duration-500", selectedNode ? "hidden md:block md:w-2/3 border-r border-slate-200 dark:border-slate-800" : "w-full")}
         >
           {/* Floating Controls */}
           <div className="absolute top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
@@ -351,7 +364,7 @@ export default function GlobalKnowledgeGraphPanel({
             </div>
           </div>
 
-          <ScrollArea className="flex-1 min-h-0">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain" data-testid="node-chunks-scroll">
             <div className="p-6 pb-12 space-y-8">
               {selectedNode.description && (
                 <div className="p-5 bg-slate-50 dark:bg-slate-800/40 rounded-2xl border border-slate-100 dark:border-slate-800/60 shadow-inner">
@@ -370,27 +383,7 @@ export default function GlobalKnowledgeGraphPanel({
                   </div>
                 ) : nodeChunks.length > 0 ? (
                   <div className="space-y-4">
-                    {nodeChunks.map((chunk, idx) => (
-                      <Card key={idx} className="border-slate-200 dark:border-slate-800 shadow-none hover:border-blue-400 dark:hover:border-blue-700 transition-all rounded-2xl overflow-hidden group">
-                        <CardContent className="p-4">
-                          <div className="flex justify-between items-center mb-3">
-                            <span className="text-[10px] font-mono bg-blue-50 dark:bg-blue-900/20 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-md">
-                              CHUNK #{chunk.chunk_index || idx}
-                            </span>
-                            <ExternalLink size={14} className="text-slate-300 group-hover:text-blue-500" />
-                          </div>
-                          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-l-3 border-blue-500/30 pl-4 py-1">
-                            {chunk.chunk_text}
-                          </p>
-                          {chunk.source_type && (
-                            <div className="mt-3 flex items-center gap-2 text-[10px] text-slate-400 font-medium">
-                              <BookOpen size={12} />
-                              <span>Nguồn: {chunk.source_type.toUpperCase()}</span>
-                            </div>
-                          )}
-                        </CardContent>
-                      </Card>
-                    ))}
+                    {nodeChunks.map(chunk => <GraphChunkCard key={chunk.id} chunk={chunk} onPreview={setChunkPreview} />)}
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center py-12 border-2 border-dashed border-slate-100 dark:border-slate-800 rounded-3xl">
@@ -400,9 +393,10 @@ export default function GlobalKnowledgeGraphPanel({
                 )}
               </div>
             </div>
-          </ScrollArea>
+          </div>
         </div>
       )}
+    </div>
     </div>
   );
 }

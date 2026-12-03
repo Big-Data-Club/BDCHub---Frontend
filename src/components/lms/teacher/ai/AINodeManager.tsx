@@ -373,7 +373,7 @@ export function AINodeManager({ courseId, nodes, graphEdges = [], onNodesChange 
       {/* Main Content Area: List vs Graph */}
       {expanded && (
         <div className="mt-4 transition-all duration-300 ease-in-out">
-          {nodes.length === 0 ? (
+          {nodes.length === 0 && viewMode !== "graph" ? (
             <div className="text-center py-8 bg-slate-50 dark:bg-slate-800/30 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700">
               <Network className="w-10 h-10 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
               <p className="text-xs text-slate-500 dark:text-slate-400 font-semibold">

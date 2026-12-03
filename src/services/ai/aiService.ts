@@ -132,6 +132,10 @@ export interface KnowledgeGraphResponse {
 }
 
 export interface ChunkItem {
+  content_id?: number | null;
+  course_id?: number;
+  node_id?: number | null;
+  modality?: string;
   id: number;
   chunk_text: string;
   chunk_index: number;
@@ -140,6 +144,17 @@ export interface ChunkItem {
   start_time_sec?: number;
   end_time_sec?: number;
   language: string;
+}
+
+export interface IndexInspection {
+  contents: { content_id: number; chunks: number; unassigned: number; visual_chunks: number }[];
+  contents_truncated: boolean;
+  counts: { modality: string; chunks: number; unassigned: number }[];
+  node_ids: number[];
+  chunks: ChunkItem[];
+  total: number;
+  offset: number;
+  limit: number;
 }
 
 export interface AIJobResponse {
@@ -352,6 +367,11 @@ class AIService {
     return data?.due_today ?? 0;
   }
 
+
+  async inspectCourseIndex(courseId: number, params: { content_id?: number; modality?: string; offset?: number; limit?: number }): Promise<IndexInspection> {
+    const response = await lmsApiClient.get(`/courses/${courseId}/ai/index-inspection`, { params });
+    return response.data?.data;
+  }
 
   async getNodeChunks(courseId: number, nodeId: number): Promise<ChunkItem[]> {
       const res = await lmsApiClient.get(`/courses/${courseId}/ai/nodes/${nodeId}/chunks`)

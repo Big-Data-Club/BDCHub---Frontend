@@ -6,9 +6,12 @@ import React, {
 import dynamic from "next/dynamic";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { GraphIndexInspector } from "./ai/GraphIndexInspector";
+import { GraphChunkCard } from "./ai/GraphChunkCard";
+import { ReferencePreview } from "@/components/lms/agent/ReferencePreview";
+import type { AIReference } from "@/types";
 import {
-  X, ExternalLink, Link2, BookOpen, BrainCircuit, Trash2,
+  X, Link2, BrainCircuit, Trash2,
   GitMerge, Plus, Pencil, CheckCircle2, Loader2, Sparkles,
 } from "lucide-react";
 import aiService from "@/services/ai/aiService";
@@ -73,6 +76,17 @@ function KnowledgeGraph({
   const [hoveredLink, setHoveredLink] = useState<GraphLink | null>(null);
   const [nodeChunks, setNodeChunks] = useState<any[]>([]);
   const [isLoadingChunks, setIsLoadingChunks] = useState(false);
+  const [inspectionNodeIds, setInspectionNodeIds] = useState<number[] | null>(null);
+  const [chunkPreview, setChunkPreview] = useState<AIReference | null>(null);
+  const chunkEpoch = useRef(0);
+  const visibleGraph = useMemo(() => {
+    if (inspectionNodeIds === null) return graphData;
+    const ids = new Set(inspectionNodeIds);
+    return { nodes: graphData.nodes.filter((node: any) => ids.has(node.id)),
+      links: graphData.links.filter((link: GraphLink) => ids.has(link.source?.id ?? link.source) && ids.has(link.target?.id ?? link.target)) };
+  }, [graphData, inspectionNodeIds]);
+  useEffect(() => { chunkEpoch.current++; setSelectedNode(null); setNodeChunks([]); }, [courseId, inspectionNodeIds]);
+  useEffect(() => () => { chunkEpoch.current++; }, []);
   const [linkJob, setLinkJob] = useState<LinkJobState>("idle");
   const [linkJobType, setLinkJobType] = useState<"all" | "isolated">("all");
   const [linkJobNewEdges, setLinkJobNewEdges] = useState<number | null>(null);
@@ -252,11 +266,15 @@ function KnowledgeGraph({
       }
       return;
     }
+    const epoch = ++chunkEpoch.current;
     setSelectedNode(node); onNodeSelect?.(node.id); setIsLoadingChunks(!readOnly); setNodeChunks([]);
     setTimeout(() => { if (graphRef.current) { graphRef.current.centerAt(node.x, node.y, 800); graphRef.current.zoom(3.5, 800); } }, 50);
     if (readOnly) return;
-    try { setNodeChunks((await aiService.getNodeChunks(courseId, node.id)) || []); }
-    catch { } finally { setIsLoadingChunks(false); }
+    try {
+      const chunks = await aiService.getNodeChunks(courseId, node.id);
+      if (epoch === chunkEpoch.current) setNodeChunks(chunks || []);
+    } catch { if (epoch === chunkEpoch.current) toast.error("Không đọc được chunk của node."); }
+    finally { if (epoch === chunkEpoch.current) setIsLoadingChunks(false); }
   }, [connectMode, connectSrc, courseId, readOnly, onNodeSelect]);
 
   const handleDeleteNode = async () => {
@@ -372,7 +390,7 @@ function KnowledgeGraph({
   }, [selectedNode, hoveredLink, isNeighbor]);
 
   return (
-    <div className="flex flex-col h-[82vh] w-full gap-0 font-sans">
+    <div className="flex min-h-0 flex-col h-[72dvh] w-full gap-0 font-sans">
       {/* Toolbar */}
       {!readOnly && <div className="flex items-center gap-2 px-4 py-2.5 border border-b-0 border-slate-200 dark:border-slate-800 rounded-t-xl bg-white dark:bg-slate-950">
         {/* Nút Link Tất Cả (Primary Action) */}
@@ -432,9 +450,11 @@ function KnowledgeGraph({
         </div>
       </div>}
 
+      {!readOnly && <GraphIndexInspector courseId={courseId} nodes={graphData.nodes} onFilter={setInspectionNodeIds} />}
+      <ReferencePreview reference={chunkPreview} onClose={() => setChunkPreview(null)} readOnly={readOnly} />
       {/* Graph + panel */}
       <div className="flex flex-1 min-h-0 border border-slate-200 dark:border-slate-800 rounded-b-xl overflow-hidden bg-slate-50 dark:bg-slate-950 shadow-sm relative">
-        <div ref={containerRef} className={`relative h-full overflow-hidden z-0 transition-all duration-300 ${selectedNode ? `${readOnly ? "hidden md:block md:w-2/3" : "w-2/3"} border-r border-slate-200 dark:border-slate-800` : "w-full"}`}>
+        <div ref={containerRef} className={`relative h-full overflow-hidden z-0 transition-all duration-300 ${selectedNode ? `hidden md:block md:w-2/3 border-r border-slate-200 dark:border-slate-800` : "w-full"}`}>
           <div className="absolute top-4 left-4 z-10 pointer-events-none">
             <Badge variant="outline" className="bg-white/80 dark:bg-slate-900/80 border-blue-200 dark:border-blue-900 text-blue-600 dark:text-blue-400">
               <BrainCircuit size={14} className="mr-2" /> AI Knowledge Network
@@ -465,7 +485,7 @@ function KnowledgeGraph({
           )}
           <ForceGraph2D
             cooldownTicks={readOnly ? 80 : undefined}
-            ref={graphRef} width={dims.width} height={dims.height} graphData={graphData}
+            ref={graphRef} width={dims.width} height={dims.height} graphData={visibleGraph}
             nodeId="id" linkSource="source" linkTarget="target"
             linkColor={getLinkColor} linkWidth={getLinkWidth} linkCurvature={0.1}
             linkDirectionalArrowLength={5} linkDirectionalArrowRelPos={0.85} linkDirectionalArrowColor={getLinkColor}
@@ -511,7 +531,7 @@ function KnowledgeGraph({
 
         {/* Side panel */}
         {selectedNode && (
-          <div className={`${readOnly ? "w-full md:w-1/3 md:min-w-[320px]" : "w-1/3 min-w-[320px]"} bg-white dark:bg-slate-900 flex flex-col min-h-0 relative z-30 shadow-2xl overflow-hidden border-l border-slate-200 dark:border-slate-800`}>
+          <div className={`w-full md:w-1/3 md:min-w-[320px] bg-white dark:bg-slate-900 flex flex-col min-h-0 relative z-30 shadow-2xl overflow-hidden border-l border-slate-200 dark:border-slate-800`}>
             <div className="flex items-start justify-between p-5 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div>
                 <Badge className="mb-2 bg-blue-50 text-blue-600 border border-blue-200 dark:bg-blue-900/30 dark:border-blue-800 dark:text-blue-400 font-medium">VERIFIED CONCEPT</Badge>
@@ -522,7 +542,7 @@ function KnowledgeGraph({
                 <button onClick={() => { setSelectedNode(null); if (graphRef.current) graphRef.current.zoomToFit(800, 50); }} className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"><X size={18} /></button>
               </div>
             </div>
-            <ScrollArea className="flex-1 min-h-0">
+            <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain" data-testid="node-chunks-scroll">
               <div className="p-5 pb-12 space-y-6">
                 {selectedNode.description && (
                   <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-xl">
@@ -561,15 +581,7 @@ function KnowledgeGraph({
                   {isLoadingChunks ? (
                     <div className="space-y-3">{[1,2].map(i => <Card key={i} className="shadow-none animate-pulse"><CardContent className="p-4"><div className="h-3 bg-slate-200 dark:bg-slate-800 rounded w-1/3 mb-3" /><div className="h-2 bg-slate-200 dark:bg-slate-800 rounded w-full mb-2" /><div className="h-2 bg-slate-200 dark:bg-slate-800 rounded w-5/6" /></CardContent></Card>)}</div>
                   ) : nodeChunks.length ? (
-                    <div className="space-y-3">{nodeChunks.map((c, i) => (
-                      <Card key={i} className="border-slate-200 dark:border-slate-700 shadow-none hover:border-blue-300 transition-colors">
-                        <CardContent className="p-4">
-                          <div className="flex justify-between mb-3"><span className="flex items-center gap-1 text-xs text-blue-600 bg-blue-50 dark:bg-blue-900/20 px-2 py-1 rounded"><BrainCircuit size={12} /></span><button className="text-slate-400 hover:text-blue-600"><ExternalLink size={14} /></button></div>
-                          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed italic border-l-2 border-slate-300 pl-3">{c.chunk_text}</p>
-                          {c.source && <div className="mt-3 flex items-center gap-1.5 text-xs text-slate-400"><BookOpen size={12} /><span>Trích từ: {c.source}</span></div>}
-                        </CardContent>
-                      </Card>
-                    ))}</div>
+                    <div className="space-y-3">{nodeChunks.map(c => <GraphChunkCard key={c.id} chunk={c} onPreview={setChunkPreview} />)}</div>
                   ) : (
                     <div className="flex flex-col items-center p-8 border border-dashed border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50/50">
                       <BrainCircuit className="text-slate-300 mb-2" size={24} />
@@ -578,7 +590,7 @@ function KnowledgeGraph({
                   )}
                 </div>
               </div>
-            </ScrollArea>
+            </div>
           </div>
         )}
       </div>
