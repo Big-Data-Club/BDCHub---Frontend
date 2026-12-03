@@ -85,7 +85,7 @@ function KnowledgeGraph({
     return { nodes: graphData.nodes.filter((node: any) => ids.has(node.id)),
       links: graphData.links.filter((link: GraphLink) => ids.has(link.source?.id ?? link.source) && ids.has(link.target?.id ?? link.target)) };
   }, [graphData, inspectionNodeIds]);
-  useEffect(() => { chunkEpoch.current++; setSelectedNode(null); setNodeChunks([]); }, [courseId, inspectionNodeIds]);
+  useEffect(() => { chunkEpoch.current++; setSelectedNode(null); setNodeChunks([]); setConnectMode(false); setConnectSrc(null); }, [courseId, inspectionNodeIds]);
   useEffect(() => () => { chunkEpoch.current++; }, []);
   const [linkJob, setLinkJob] = useState<LinkJobState>("idle");
   const [linkJobType, setLinkJobType] = useState<"all" | "isolated">("all");
@@ -390,9 +390,9 @@ function KnowledgeGraph({
   }, [selectedNode, hoveredLink, isNeighbor]);
 
   return (
-    <div className="flex min-h-0 flex-col h-[72dvh] w-full gap-0 font-sans">
+    <div className="flex min-h-0 flex-col h-full w-full gap-0 font-sans">
       {/* Toolbar */}
-      {!readOnly && <div className="flex items-center gap-2 px-4 py-2.5 border border-b-0 border-slate-200 dark:border-slate-800 rounded-t-xl bg-white dark:bg-slate-950">
+      {!readOnly && <fieldset disabled={inspectionNodeIds !== null} aria-label="Thao tác toàn bộ đồ thị" title={inspectionNodeIds !== null ? "Bỏ bộ lọc trước khi thao tác toàn bộ khóa học" : undefined} className="flex shrink-0 min-w-0 flex-wrap items-center gap-2 px-4 py-2.5 border border-b-0 border-slate-200 dark:border-slate-800 rounded-t-xl bg-white dark:bg-slate-950">
         {/* Nút Link Tất Cả (Primary Action) */}
         <button
           id="btn-link-all"
@@ -445,10 +445,10 @@ function KnowledgeGraph({
           {isDeletingAll ? "Đang xóa..." : "Xóa tất cả node"}
         </button>
         <div className="ml-auto text-[11px] text-slate-400">
-          {graphData.nodes.length} nodes · {graphData.links.length} edges
+          {visibleGraph.nodes.length} nodes · {visibleGraph.links.length} edges
           {connectMode && <span className="ml-2 text-emerald-500 font-medium animate-pulse"> Bấm 2 node để nối</span>}
         </div>
-      </div>}
+      </fieldset>}
 
       {!readOnly && <GraphIndexInspector courseId={courseId} nodes={graphData.nodes} onFilter={setInspectionNodeIds} />}
       <ReferencePreview reference={chunkPreview} onClose={() => setChunkPreview(null)} readOnly={readOnly} />
@@ -551,7 +551,7 @@ function KnowledgeGraph({
                   </div>
                 )}
                 {(() => {
-                  const cl = graphData.links.filter((l: any) => (l.source?.id ?? l.source) === selectedNode.id || (l.target?.id ?? l.target) === selectedNode.id);
+                  const cl = visibleGraph.links.filter((l: any) => (l.source?.id ?? l.source) === selectedNode.id || (l.target?.id ?? l.target) === selectedNode.id);
                   if (!cl.length) return <div className="p-3 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs text-slate-400">Node này chưa có liên kết nào.</div>;
                   return (
                     <div>

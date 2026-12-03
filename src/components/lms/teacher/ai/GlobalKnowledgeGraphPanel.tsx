@@ -236,7 +236,7 @@ export default function GlobalKnowledgeGraphPanel({
                 {/* Admin-only Button */}
                 <button 
                   onClick={handleLinkGlobal}
-                  disabled={linkingGlobal}
+                  disabled={linkingGlobal || inspectionNodeIds !== null}
                   className="flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 transition-all shadow-md"
                   title="Tìm liên kết kiến thức xuyên khóa học"
                 >

@@ -18,7 +18,7 @@ test(
       "@/services/lms/referenceService": `export const resolveReferenceLocation=async()=>({courseTitle:'Course',sectionTitle:'Chapter',lessonTitle:'Lecture video',href:'/lms/student/courses/27/learn?contentId=100&sourceStart=0&sourceEnd=1'});`,
       "next-themes": `export const useTheme=()=>({theme:'light'});`,
     };
-    const entry = `import React from 'react';import {createRoot} from 'react-dom/client';import Graph from '/src/components/lms/teacher/KnowledgeGraph.tsx';import '/src/app/globals.css';window.calls=[];createRoot(document.getElementById('root')).render(<div style={{padding:16}}><header style={{height:70}}>Course</header><Graph courseId={27} initialData={{nodes:[{id:7,course_id:27,name:'MPI',source_content_id:100,source_content_title:'Lecture video',chunk_count:30}],links:[]}}/></div>);`;
+    const entry = `import React from 'react';import {createRoot} from 'react-dom/client';import Graph from '/src/components/lms/teacher/KnowledgeGraph.tsx';import '/src/app/globals.css';window.calls=[];createRoot(document.getElementById('root')).render(<div style={{padding:16}}><header style={{height:70}}>Course</header><div style={{height:480}}><Graph courseId={27} initialData={{nodes:[{id:7,course_id:27,name:'MPI',source_content_id:100,source_content_title:'Lecture video',chunk_count:30}],links:[]}}/></div></div>);`;
     const server = await createServer({
       root,
       configFile: false,
@@ -77,6 +77,13 @@ test(
               ).code;
           },
           configureServer(vite) {
+            vite.middlewares.use(
+              "/lms/student/courses/27/learn",
+              (_req, res) => {
+                res.setHeader("Content-Type", "text/html");
+                res.end("<html><body>Video source</body></html>");
+              },
+            );
             vite.middlewares.use("/graph-test", (_req, res) => {
               res.setHeader("Content-Type", "text/html");
               res.end(
@@ -127,7 +134,11 @@ test(
         const popup = page.waitForEvent("popup");
         await link.click();
         const opened = await popup;
-        await opened.waitForURL(/sourceStart=0/);
+        await opened
+          .waitForURL(/sourceStart=0/, { timeout: 10000 })
+          .catch(() => {
+            throw Error(`Source navigation failed: ${opened.url()}`);
+          });
         if (!opened.url().includes("sourceStart=0"))
           throw Error("wrong source URL");
         await opened.close();
@@ -150,6 +161,7 @@ test(
           "data-node-count",
           "0",
         );
+        await expect(page.locator("#btn-delete-all-nodes")).toBeDisabled();
         if (errors.length) throw Error(errors.join("\n"));
         await page.close();
       }
