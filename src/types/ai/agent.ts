@@ -181,12 +181,14 @@ export interface AIReference {
 
 export interface AgentMessage {
   id: string;
+  requestId?: string;
   /** Persisted DB id (available once the turn is saved / from history). */
   dbId?: number;
   feedback?: "like" | "dislike" | null;
   role: "user" | "assistant";
   content: string;
   isStreaming?: boolean;
+  reconnecting?: boolean;
   timestamp: number;
 
   /** Thinking steps emitted during intent/memory phases. */
@@ -237,6 +239,8 @@ export interface AgentMessage {
 // ── Request / Response ──────────────────────────────────────────────────────
 
 export interface AgentChatRequest {
+  /** Stable UUID for a resumable turn; requires an existing session. */
+  request_id?: string;
   message: string;
   agent_type: "teacher" | "mentor";
   user_id: number;

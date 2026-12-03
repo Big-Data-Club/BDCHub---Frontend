@@ -12,6 +12,7 @@ test("thinking and running agent logs stay collapsed until the user expands them
   const overrides = {
     "@/hooks/common/usePageContext": { usePageContext: () => ({}) },
     "@/services/ai/agentService": {},
+    "@/features/workspace/components/SaveToWorkspaceButton": { SaveToWorkspaceButton: noop },
     "@/components/markdown/MarkdownRenderer": { __esModule: true, default: noop },
   };
   for (const name of ["AgentThinkingIndicator", "ClarificationCard", "WidgetRenderer", "ActionApprovalCard", "AgentDecisionDetails"]) {
@@ -42,12 +43,18 @@ test("thinking and running agent logs stay collapsed until the user expands them
 
 test("streamed thinking stays separate, avoids per-token steps and restores from history", async () => {
   const originalFetch = global.fetch;
+  const originalWindow = global.window;
+  global.window = { location: { search: "" }, addEventListener() {}, removeEventListener() {} };
   const history = [{ id: "42", role: "assistant", content: "[10]", created_at: "2026-11-19", metadata: {
     thinking: "Stored reasoning", model: "stored-model", multiAgentLogs: [{ subagentId: "draft", thinking: "Stored step", status: "completed" }],
   } }];
   const h = hookHarness("src/hooks/lms/agent/useAgentChat.ts", "useAgentChat", [{ agentType: "mentor" }], {
     "@/lib/tenant/navigation": { usePathname: () => "/" },
-    "@/services/ai/agentService": { agentService: { getSessionMessages: async () => history } },
+    "@/services/ai/agentService": { agentService: {
+      getSessionMessages: async () => history,
+      getActiveExecution: async () => null,
+      createNewSession: async () => ({session_id: "aaaaaaaa-aaaa-4aaa-aaaa-aaaaaaaaaaaa"}),
+    } },
   });
   const events = [
     { type: "thinking", data: { step: "decision_explanation", explanation: {
@@ -94,6 +101,7 @@ test("streamed thinking stays separate, avoids per-token steps and restores from
   } finally {
     global.fetch = originalFetch;
     h.unmount();
+    global.window = originalWindow;
   }
 });
 

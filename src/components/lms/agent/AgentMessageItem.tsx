@@ -137,6 +137,9 @@ export const AgentMessageItem = memo(function AgentMessageItem({
           isUser ? "max-w-[85%] md:max-w-[80%] lg:max-w-[85%] items-end" : "w-full max-w-full items-start"
         )}
       >
+        {!isUser && message.reconnecting && (
+          <p role="status" className="text-xs text-muted-foreground">Đang kết nối lại. AI vẫn tiếp tục xử lý câu hỏi này.</p>
+        )}
         {!isUser && message.isStreaming && message.model && (
           <div className="mb-2 text-xs text-slate-500 dark:text-slate-400" title="Model đang xử lý lượt này">
             Đang xử lý · <span className="font-medium">{message.model}</span>

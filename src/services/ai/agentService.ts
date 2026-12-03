@@ -69,6 +69,30 @@ export async function getSessionMessages(
     return data.messages || [];
 }
 
+export interface AgentExecution {
+  request_id: string;
+  session_id: string;
+  status: "running" | "completed" | "failed" | "cancelled" | "interrupted";
+}
+
+export async function getActiveExecution(sessionId: string): Promise<AgentExecution | null> {
+  const response = await fetch(`/api/ai/agents/sessions/${encodeURIComponent(sessionId)}/turn`, { cache: "no-store" });
+  if (!response.ok) throw new Error(`Cannot load chat execution: ${response.status}`);
+  return (await response.json()).turn;
+}
+
+export async function resumeExecution(sessionId: string, requestId: string, after: number, signal: AbortSignal): Promise<Response> {
+  const query = new URLSearchParams({ stream: "1", request_id: requestId, after: String(after) });
+  return fetch(`/api/ai/agents/sessions/${encodeURIComponent(sessionId)}/turn?${query}`, { cache: "no-store", signal });
+}
+
+export async function cancelExecution(sessionId: string, requestId: string): Promise<void> {
+  const response = await fetch(`/api/ai/agents/sessions/${encodeURIComponent(sessionId)}/turn`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ request_id: requestId }),
+  });
+  if (!response.ok) throw new Error("Cannot stop chat execution");
+}
+
 export async function deleteAgentSession(
     sessionId: string
 ): Promise<void> {
@@ -176,6 +200,9 @@ export const agentService = {
   listSessions: listAgentSessions,
   createNewSession: createNewAgentSession,
   getSessionMessages: getSessionMessages,
+  getActiveExecution,
+  resumeExecution,
+  cancelExecution,
   deleteSession: deleteAgentSession,
   renameSession: renameAgentSession,
   listNotebook: listNotebookEntries,

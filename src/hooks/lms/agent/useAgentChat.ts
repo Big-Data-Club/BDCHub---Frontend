@@ -10,6 +10,7 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from "react";
 import { usePathname } from "@/lib/tenant/navigation";
 import { agentService } from "@/services/ai/agentService";
+import { readAgentStream, reconnectDelay, storedAgentSession, rememberAgentSession } from "@/lib/agent-stream";
 import type {
   AgentMessage,
   AgentEvent,
@@ -129,6 +130,82 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
   const abortRef = useRef<AbortController | null>(null);
   const processEventRef = useRef<any>(null);
   const consumedUrlSessionRef = useRef<string | undefined>(undefined);
+  const streamEpochRef = useRef(0);
+  const historyEpochRef = useRef(0);
+  const restoredScopeRef = useRef("");
+  const activeTurnRef = useRef<{ sessionId: string; requestId: string } | null>(null);
+  const resumeRef = useRef<(sid: string, requestId: string, history: AgentMessage[]) => void>(() => {});
+  const historyRef = useRef<(sid: string) => Promise<void>>(async () => {});
+
+  const disconnectStream = useCallback(() => {
+    streamEpochRef.current++;
+    abortRef.current?.abort();
+    abortRef.current = null;
+    activeTurnRef.current = null;
+    setIsStreaming(false);
+    setIsThinking(false);
+    setMessages(previous => previous.map(message => message.isStreaming || message.reconnecting
+      ? { ...message, isStreaming: false, reconnecting: false } : message));
+  }, []);
+
+  const connectTurn = useCallback(async (sid: string, requestId: string, assistantId: string,
+    first?: (signal: AbortSignal) => Promise<Response>) => {
+    const epoch = ++streamEpochRef.current;
+    const controller = new AbortController();
+    abortRef.current = controller;
+    activeTurnRef.current = { sessionId: sid, requestId };
+    setIsStreaming(true); setIsThinking(true);
+    const cursor = { value: 0 };
+    let initial = first, misses = 0, retries = 0;
+    try {
+      while (!controller.signal.aborted) {
+        try {
+          const response = initial
+            ? await initial(controller.signal)
+            : await agentService.resumeExecution(sid, requestId, cursor.value, controller.signal);
+          const wasInitial = !!initial;
+          initial = undefined;
+          if (response.status === 409 && wasInitial) {
+            setTimeout(() => {
+              if (epoch === streamEpochRef.current) void historyRef.current(sid);
+            }, 0);
+            return;
+          }
+          if (response.status === 404 && ++misses >= 3) {
+            setTimeout(() => {
+              if (epoch === streamEpochRef.current) void historyRef.current(sid);
+            }, 0);
+            throw Object.assign(new Error("Không tìm thấy lượt đang chạy. Kiểm tra nội dung đã lưu trong lịch sử."), { fatal: true });
+          }
+          if ([400, 401, 403, 422, 429].includes(response.status)) {
+            throw Object.assign(new Error(`Không thể tiếp tục lượt chat (HTTP ${response.status}).`), { fatal: true });
+          }
+          updateAssistant(assistantId, msg => ({ ...msg, reconnecting: false }));
+          const terminal = await readAgentStream(response, event => {
+            if (epoch === streamEpochRef.current) processEventRef.current?.(event, assistantId);
+          }, cursor, controller.signal);
+          if (terminal || controller.signal.aborted) return;
+          throw new Error("Chat stream disconnected");
+        } catch (error: any) {
+          initial = undefined; // Reconnect is always GET; never resend the question.
+          if (controller.signal.aborted) return;
+          if (error.fatal) throw error;
+          updateAssistant(assistantId, msg => ({ ...msg, reconnecting: true }));
+          await reconnectDelay(controller.signal, Math.min(5000, 1000 * ++retries));
+        }
+      }
+    } catch (error: any) {
+      if (!controller.signal.aborted && epoch === streamEpochRef.current) {
+        updateAssistant(assistantId, msg => ({ ...msg, incomplete: true, content: msg.content || error.message }));
+      }
+    } finally {
+      if (epoch === streamEpochRef.current) {
+        abortRef.current = null; activeTurnRef.current = null;
+        setIsStreaming(false); setIsThinking(false);
+        updateAssistant(assistantId, msg => ({ ...msg, isStreaming: false, reconnecting: false }));
+      }
+    }
+  }, []);
 
   // Page context declared by the page, gap-filled by the URL fallback so the
   // agent always knows which course the user is standing in (e.g. while the
@@ -142,11 +219,14 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
     courseId ?? (effectivePageContext?.courseId != null ? Number(effectivePageContext.courseId) : undefined);
 
   const loadHistory = useCallback(async (sid: string) => {
+    const epoch = ++historyEpochRef.current;
     setIsLoadingHistory(true);
     try {
+      const turn = await agentService.getActiveExecution(sid).catch(() => null);
       const history: AgentHistoryMessage[] = await agentService.getSessionMessages(sid);
       const mappedMessages: AgentMessage[] = history.map((m) => ({
         id: m.id,
+        requestId: (m.metadata as any)?.request_id,
         dbId: Number(m.id) || undefined,
         feedback: m.feedback ?? null,
         role: m.role as any,
@@ -168,14 +248,19 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
         spawningBreakdown: (m.metadata as any)?.spawningBreakdown,
         decisionExplanation: m.metadata?.decisionExplanation,
       }));
+      if (epoch !== historyEpochRef.current) return;
       setMessages(mappedMessages);
+      if (turn?.status === "running") resumeRef.current(sid, turn.request_id, mappedMessages);
+      else if (turn?.status === "interrupted" && !mappedMessages.some(message => message.role === "assistant" && message.requestId === turn.request_id)) {
+        setMessages(prev => [...prev, { id: nextId(), role: "assistant", content: "Lượt trả lời bị gián đoạn trên server. Câu hỏi đã được giữ trong cuộc trò chuyện; hệ thống không tự gửi lại để tránh gọi model trùng.", timestamp: Date.now(), incomplete: true }]);
+      }
     } catch (err) {
       console.error("Failed to load session history:", err);
-      if (initialMessages && initialMessages.length > 0 && sid === initialSessionId) {
+      if (epoch === historyEpochRef.current && initialMessages && initialMessages.length > 0 && sid === initialSessionId) {
         setMessages(initialMessages);
       }
     } finally {
-      setIsLoadingHistory(false);
+      if (epoch === historyEpochRef.current) setIsLoadingHistory(false);
     }
   }, [initialMessages, initialSessionId]);
 
@@ -183,34 +268,39 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
    * Abort the current SSE stream.
    */
   const stopStreaming = useCallback(() => {
-    abortRef.current?.abort();
-    abortRef.current = null;
-    setIsStreaming(false);
-    setIsThinking(false);
-  }, []);
+    const turn = activeTurnRef.current;
+    if (!turn?.sessionId) { disconnectStream(); return; }
+    // Keep reading until the server confirms cancellation with a terminal event.
+    // Re-enabling Send before that could race the still-running session lock.
+    void agentService.cancelExecution(turn.sessionId, turn.requestId)
+      .catch(error => console.error("Could not stop chat execution:", error));
+  }, [disconnectStream]);
 
   const switchSession = useCallback(async (newSessionId: string) => {
-    stopStreaming();
+    disconnectStream();
     setSessionId(newSessionId);
+    if (userId) rememberAgentSession(userId, agentType, newSessionId);
     if (!initialMessages || newSessionId !== initialSessionId) {
       setMessages([]);
     }
     await loadHistory(newSessionId);
-  }, [stopStreaming, initialMessages, initialSessionId, loadHistory]);
+  }, [disconnectStream, initialMessages, initialSessionId, loadHistory, userId, agentType]);
 
   // Load history only when the URL itself changes.  A local sidebar click
   // changes state before AgentChatPanel has time to replace the query string;
   // treating that stale URL as authoritative caused A -> B -> A redirect loops.
   useEffect(() => {
-    if (initialSessionId && initialSessionId !== consumedUrlSessionRef.current) {
+    if (userId && initialSessionId && initialSessionId !== consumedUrlSessionRef.current) {
       consumedUrlSessionRef.current = initialSessionId;
       if (initialSessionId === sessionId && messages.length > 0) return;
       switchSession(initialSessionId);
     }
-  }, [initialSessionId, sessionId, switchSession, messages.length]);
+  }, [userId, initialSessionId, sessionId, switchSession, messages.length]);
 
   const startNewChat = useCallback(async () => {
-    stopStreaming();
+    disconnectStream();
+    historyEpochRef.current++;
+    const epoch = streamEpochRef.current;
     if (sessionId === null && messages.length === 0) {
       return;
     }
@@ -226,7 +316,9 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
         agent_type: agentType,
         course_id: effectiveCourseId,
       });
+      if (epoch !== streamEpochRef.current) return;
       setSessionId(res.session_id);
+      if (userId) rememberAgentSession(userId, agentType, res.session_id);
       setMessages([]);
       onSessionUpdated?.({
         sessionId: res.session_id,
@@ -234,21 +326,25 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
       });
     } catch (err) {
       console.error("Failed to start entirely new chat:", err);
+      if (epoch !== streamEpochRef.current) return;
       setSessionId(null);
       setMessages([]);
     }
-  }, [agentType, effectiveCourseId, userId, sessionId, messages.length, onSessionUpdated, stopStreaming]);
+  }, [agentType, effectiveCourseId, userId, sessionId, messages.length, onSessionUpdated, disconnectStream]);
 
   /**
    * Send a message and process the SSE stream.
    */
   const sendMessage = useCallback(
     async (text: string) => {
-      if (!text.trim() || isStreaming) return;
+      if (!text.trim() || isStreaming || isLoadingHistory || activeTurnRef.current) return;
+      const requestId = crypto.randomUUID();
+      activeTurnRef.current = { sessionId: sessionId || "", requestId };
 
       // Add user message
       const userMsg: AgentMessage = {
         id: nextId(),
+        requestId,
         role: "user",
         content: text,
         timestamp: Date.now(),
@@ -257,6 +353,7 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
       // Add placeholder assistant message
       const assistantMsg: AgentMessage = {
         id: nextId(),
+        requestId,
         role: "assistant",
         content: "",
         isStreaming: true,
@@ -274,105 +371,40 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
 
       const assistantId = assistantMsg.id;
 
+      const sendEpoch = streamEpochRef.current;
       try {
-        const controller = new AbortController();
-        abortRef.current = controller;
+        let sid = sessionId;
+        if (!sid) {
+          const created = await agentService.createNewSession({ agent_type: agentType, course_id: effectiveCourseId });
+          sid = created.session_id;
+          if (sendEpoch !== streamEpochRef.current) return;
+          setSessionId(sid);
+          onSessionUpdated?.({ sessionId: sid!, reason: "new" });
+        }
+        if (!sid || sendEpoch !== streamEpochRef.current) return;
+        if (userId) rememberAgentSession(userId, agentType, sid);
         const requestPageContext = compactPageContext(effectivePageContext);
-
-        const response = await fetch("/api/ai/agents/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+        await connectTurn(sid, requestId, assistantId, signal => fetch("/api/ai/agents/chat", {
+          method: "POST", headers: { "Content-Type": "application/json" }, signal,
           body: JSON.stringify({
-            message: text,
-            agent_type: agentType,
-            course_id: effectiveCourseId,
-            session_id: sessionId,
-            chat_mode: chatMode,
+            message: text, agent_type: agentType, course_id: effectiveCourseId,
+            session_id: sid, request_id: requestId, chat_mode: chatMode,
             ...(requestPageContext ? { page_context: requestPageContext } : {}),
             ...(systemContext ? { system_context: systemContext } : {}),
           }),
-          signal: controller.signal,
-        });
-
-        if (!response.ok || !response.body) {
-          throw new Error(`Request failed: ${response.status}`);
-        }
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let buffer = "";
-        let sawTerminalEvent = false;
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split("\n");
-          // Keep the last potentially-incomplete line in the buffer
-          buffer = lines.pop() || "";
-
-          for (const line of lines) {
-            if (!line.startsWith("data: ")) continue;
-            const raw = line.slice(6).trim();
-            if (!raw) continue;
-
-            let event: AgentEvent;
-            try {
-              event = JSON.parse(raw);
-            } catch {
-              continue;
-            }
-
-            if (event.type === "done" || event.type === "error") sawTerminalEvent = true;
-            processEventRef.current?.(event, assistantId);
-          }
-        }
-
-        // Process any remaining buffer
-        if (buffer.startsWith("data: ")) {
-          const raw = buffer.slice(6).trim();
-          if (raw) {
-            try {
-              const event: AgentEvent = JSON.parse(raw);
-              if (event.type === "done" || event.type === "error") sawTerminalEvent = true;
-              processEventRef.current?.(event, assistantId);
-            } catch {
-              /* ignore */
-            }
-          }
-        }
-        if (!sawTerminalEvent && !controller.signal.aborted) {
-          updateAssistant(assistantId, (msg) => ({
-            ...msg,
-            content: msg.content || "Kết nối bị gián đoạn trước khi AI trả lời xong. Vui lòng thử lại.",
-            incomplete: true,
-            isStreaming: false,
-          }));
-        }
-      } catch (err: any) {
-        if (err.name !== "AbortError") {
-          updateAssistant(assistantId, (msg) => ({
-            ...msg,
-            content:
-              msg.content || "Đã xảy ra lỗi kết nối. Vui lòng thử lại.",
-            incomplete: true,
-            isStreaming: false,
-          }));
+        }));
+      } catch {
+        if (sendEpoch === streamEpochRef.current) {
+          updateAssistant(assistantId, msg => ({ ...msg, content: msg.content || "Không thể tạo lượt chat. Vui lòng kiểm tra kết nối.", incomplete: true, isStreaming: false }));
         }
       } finally {
-        setIsStreaming(false);
-        setIsThinking(false);
-        abortRef.current = null;
-
-        // Ensure streaming flag is cleared
-        updateAssistant(assistantId, (msg) => ({
-          ...msg,
-          isStreaming: false,
-        }));
+        if (activeTurnRef.current?.requestId === requestId) {
+          activeTurnRef.current = null;
+          setIsStreaming(false); setIsThinking(false);
+        }
       }
     },
-    [agentType, effectiveCourseId, sessionId, isStreaming, effectivePageContext, systemContext, chatMode],
+    [agentType, effectiveCourseId, sessionId, isStreaming, isLoadingHistory, effectivePageContext, systemContext, chatMode, userId, connectTurn, onSessionUpdated],
   );
 
   /**
@@ -382,6 +414,7 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
     switch (event.type) {
       case "session":
         setSessionId(event.data.session_id);
+        if (userId) rememberAgentSession(userId, agentType, event.data.session_id);
         if (event.data.chat_mode) {
           setChatMode(event.data.chat_mode as ChatMode);
         }
@@ -661,6 +694,60 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
     processEventRef.current = processEvent;
   });
 
+  useEffect(() => {
+    historyRef.current = loadHistory;
+    resumeRef.current = (sid, requestId, history) => {
+      disconnectStream();
+      const existing = history.find(message => message.role === "assistant" && message.requestId === requestId);
+      const id = existing?.id || `turn-${requestId}`;
+      const placeholder: AgentMessage = { id, requestId, role: "assistant", content: "", timestamp: Date.now(),
+        isStreaming: true, thinking: "", thinkingSteps: [], toolActivities: [], references: [] };
+      setMessages(prev => existing ? prev.map(message => message.id === id ? placeholder : message) : [...prev, placeholder]);
+      void connectTurn(sid, requestId, id);
+    };
+  }, [loadHistory, disconnectStream, connectTurn]);
+
+  useEffect(() => {
+    if (!userId) {
+      if (restoredScopeRef.current) {
+        restoredScopeRef.current = "";
+        consumedUrlSessionRef.current = undefined;
+        disconnectStream(); historyEpochRef.current++;
+        setMessages([]); setSessionId(null);
+      }
+      return;
+    }
+    const scope = `${userId}:${agentType}`;
+    if (restoredScopeRef.current === scope) return;
+    const previousScope = restoredScopeRef.current;
+    restoredScopeRef.current = scope;
+    if (previousScope) { disconnectStream(); historyEpochRef.current++; setMessages([]); setSessionId(null); }
+    if (initialSessionId) {
+      rememberAgentSession(userId, agentType, initialSessionId);
+      if (previousScope) void switchSession(initialSessionId);
+      return;
+    }
+    const saved = storedAgentSession(userId, agentType);
+    if (saved) void switchSession(saved);
+  }, [userId, agentType, initialSessionId, switchSession, disconnectStream]);
+
+  useEffect(() => {
+    const recover = () => { if (sessionId && !activeTurnRef.current) void loadHistory(sessionId); };
+    window.addEventListener("online", recover);
+    window.addEventListener("focus", recover);
+    return () => {
+      window.removeEventListener("online", recover);
+      window.removeEventListener("focus", recover);
+    };
+  }, [sessionId, loadHistory]);
+
+  useEffect(() => () => {
+    historyEpochRef.current++;
+    restoredScopeRef.current = "";
+    consumedUrlSessionRef.current = undefined;
+    disconnectStream();
+  }, [disconnectStream]);
+
   function updateAssistant(
     id: string,
     updater: (msg: AgentMessage) => AgentMessage,
@@ -674,6 +761,8 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
     try {
       await agentService.deleteSession(sid);
       if (sid === sessionId) {
+        disconnectStream();
+        if (userId) rememberAgentSession(userId, agentType, null);
         setSessionId(null);
         setMessages([]);
       }
@@ -684,7 +773,7 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
     } catch (err) {
       console.error("Failed to delete session:", err);
     }
-  }, [sessionId, onSessionUpdated]);
+  }, [sessionId, onSessionUpdated, disconnectStream, userId, agentType]);
 
   const renameSession = useCallback(async (sid: string, title: string) => {
     try {
@@ -700,9 +789,11 @@ export function useAgentChat({ agentType, courseId, initialSessionId, initialMes
   }, [onSessionUpdated]);
 
   const clearChat = useCallback(() => {
+    disconnectStream();
+    if (userId) rememberAgentSession(userId, agentType, null);
     setMessages([]);
     setSessionId(null);
-  }, []);
+  }, [disconnectStream, userId, agentType]);
 
   return {
     messages,
