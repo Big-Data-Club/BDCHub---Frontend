@@ -219,8 +219,8 @@ export function GraphIndexInspector({ courseId, nodes, onFilter }: Props) {
                 <p className="mb-3 text-xs text-slate-500 dark:text-slate-400">
                   Thống kê bản ghi ready trong PostgreSQL, không phải kiểm tra
                   sức khỏe vector. Khung hình VLM được lấy mẫu, có thể chưa gắn
-                  node; YouTube hiện chỉ có caption/audio. Tài liệu cũ không
-                  phân biệt riêng OCR trong metadata.
+                  node. YouTube có thể bổ sung khung hình khi tải được video.
+                  Tài liệu cũ không phân biệt riêng OCR trong metadata.
                 </p>
                 {data.contents_truncated && (
                   <p className="text-xs text-amber-700 dark:text-amber-400">
