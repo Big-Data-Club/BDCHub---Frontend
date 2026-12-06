@@ -11,7 +11,7 @@ import {
   Loader2, CheckCircle2, AlertCircle, ChevronLeft, ChevronRight,
   Save, Rocket, Eye, RefreshCw, Layers, Video,
 } from "lucide-react";
-import { studioService, type StudioProject, type StudioSection } from "@/services/ai/studioService";
+import { studioService, type StudioProject, type StudioSection, type StudioProjectSummary } from "@/services/ai/studioService";
 import lmsService from "@/services/lms/lmsService";
 import { useLearningScope } from "@/hooks/lms/teacher/useLearningScope";
 import { LearningScopePicker } from "@/components/lms/shared/LearningScopePicker";
@@ -36,6 +36,10 @@ export function StudioWorkspace() {
   const courseId = Number(courseIdParam);
 
   const [step, setStep] = useState(0);
+  const [recentProjects, setRecentProjects] = useState<StudioProjectSummary[]>([]);
+  const [restoring, setRestoring] = useState(true);
+  const [historyError, setHistoryError] = useState("");
+  const [historyRefresh, setHistoryRefresh] = useState(0);
   const [project, setProject] = useState<StudioProject | null>(null);
   const [kind, setKind] = useState<"slides" | "document" | "report" | "video">("slides");
   const [title, setTitle] = useState("");
@@ -66,18 +70,47 @@ export function StudioWorkspace() {
 
   useEffect(() => { const timer = setInterval(() => setClock(Date.now()), 5000); return () => clearInterval(timer); }, []);
 
+  const restoreProject = useCallback((p: StudioProject) => {
+    if (p.course_id !== courseId) throw new Error("Dự án không thuộc khóa học này.");
+    setProject(p); setKind(p.kind); setTitle(p.title); setBusy(null); setError("");
+    setTheme(p.settings.theme || "google"); setAspectRatio(p.settings.aspect_ratio || "16:9");
+    setSlideCount(p.plan?.sections.length || 8); setWarnings(p.settings.planning_warnings ?? []);
+    setEditIdx(null); setDirtyDraft(null);
+    setStep(p.status === "planned" ? 1 : p.status === "planning" || p.status === "generating" ? 2 : p.status === "ready" || (p.status === "failed" && p.plan) ? 3 : 0);
+    const url = new URL(window.location.href); url.searchParams.set("project", p.id);
+    window.history.replaceState(null, "", url);
+  }, [courseId]);
+
   useEffect(() => {
     lmsService.listSections(courseId)
       .then((res) => setSectionsList((res?.data ?? []).map((s: any) => ({ id: s.id, title: s.title }))))
       .catch(() => {});
-    const saved = new URLSearchParams(window.location.search).get("project");
-    if (saved) studioService.getProject(saved).then(p => {
-      setProject(p); setKind(p.kind); setTitle(p.title);
-      setTheme(p.settings.theme || "google"); setAspectRatio(p.settings.aspect_ratio || "16:9");
-      setSlideCount(p.plan?.sections.length || 8);
-      setStep(p.status === "planned" ? 1 : p.status === "planning" || p.status === "generating" ? 2 : p.status === "ready" || p.status === "failed" ? 3 : 0);
-    }).catch(() => setError("Không mở được dự án đã lưu."));
   }, [courseId]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setRestoring(true); setHistoryError("");
+    const recover = async () => {
+      try {
+        const saved = new URLSearchParams(window.location.search).get("project");
+        const { projects, project: resumed } = await studioService.recoverProject(courseId, saved);
+        if (cancelled) return;
+        setRecentProjects(projects);
+        if (resumed) restoreProject(resumed);
+      } catch {
+        if (!cancelled) setHistoryError("Không tải được dự án đã lưu. Kết nối lại rồi thử tải lại; job đã nhận vẫn chạy trên máy chủ.");
+      } finally { if (!cancelled) setRestoring(false); }
+    };
+    void recover();
+    return () => { cancelled = true; };
+  }, [courseId, historyRefresh, restoreProject]);
+
+  const openProject = async (id: string) => {
+    setRestoring(true); setHistoryError("");
+    try { restoreProject(await studioService.getProject(id)); }
+    catch { setHistoryError("Không mở được dự án. Vui lòng thử lại."); }
+    finally { setRestoring(false); }
+  };
 
 
   const projectId = project?.id;
@@ -90,9 +123,9 @@ export function StudioWorkspace() {
       try {
         const p = await studioService.getProject(projectId);
         if (cancelled) return;
-        setProject(p);
+        setProject(p); setError("");
         if (p.status === "planned") { setWarnings(p.settings.planning_warnings ?? []); setBusy(null); setStep(1); return; }
-        if (p.status === "ready" || p.status === "failed") { setBusy(null); setStep(3); return; }
+        if (p.status === "ready" || p.status === "failed") { setBusy(null); setStep(p.plan ? 3 : 0); return; }
       } catch { if (!cancelled) setError("Mất kết nối trạng thái; hệ thống sẽ thử lại."); }
       if (!cancelled) timer = setTimeout(poll, 2500);
     };
@@ -138,7 +171,7 @@ export function StudioWorkspace() {
       const res = await studioService.generatePlan(proj.id, slideCount);
       setProject(res.project); setWarnings(res.warnings ?? []);
       setStep(res.project.status === "planning" ? 2 : 1);
-    } catch (err: any) { setError(err.message); } finally { setBusy(null); }
+    } catch (err: any) { setError(err.message); setHistoryRefresh(n => n + 1); } finally { setBusy(null); }
   };
 
   const savePlanEdits = async () => {
@@ -157,8 +190,8 @@ export function StudioWorkspace() {
       await studioService.updatePlan(project!.id, project!.plan!);
       await studioService.startGenerate(project!.id);
       setProject(await studioService.getProject(project!.id));
-      setStep(2);
-    } catch (err: any) { setError(err.message); setBusy(null); }
+      setStep(2); setBusy(null);
+    } catch (err: any) { setError(err.message); setBusy(null); setHistoryRefresh(n => n + 1); }
   };
 
   const saveSectionEdit = async () => {
@@ -201,6 +234,28 @@ export function StudioWorkspace() {
         </div>
       </div>
 
+      <div className="rounded-xl border border-slate-200 p-4 space-y-3 dark:border-slate-700">
+        <p className="text-sm font-semibold">Dự án đã lưu</p>
+        <p className="text-xs text-slate-500">Job đã nhận tiếp tục chạy khi bạn đóng tab. Mở lại dự án tại đây để xem trạng thái.</p>
+        <div className="flex flex-wrap gap-2 items-center">
+          <select aria-label="Mở dự án đã lưu" value={project?.id ?? ""} disabled={restoring || !!busy}
+            onChange={e => { if (e.target.value) void openProject(e.target.value); }}
+            className="min-w-0 max-w-full rounded-lg border p-2 text-sm dark:bg-slate-900">
+            <option value="">Chọn dự án</option>
+            {project && !recentProjects.some(p => p.id === project.id) && <option value={project.id}>{project.title}</option>}
+            {recentProjects.map(p => <option key={p.id} value={p.id}>{p.title} · {p.id === project?.id ? project.status : p.status}</option>)}
+          </select>
+          <button type="button" disabled={restoring || !!busy} onClick={() => setHistoryRefresh(n => n + 1)} className="text-sm underline">Tải lại</button>
+          <button type="button" disabled={restoring || !!busy} onClick={() => {
+            setProject(null); setStep(0); setTitle(""); setError(""); setHistoryError(""); setWarnings([]); setEditIdx(null); setDirtyDraft(null);
+            const url = new URL(window.location.href); url.searchParams.delete("project"); window.history.replaceState(null, "", url);
+          }} className="text-sm underline">Dự án mới</button>
+        </div>
+        {restoring && <p role="status" className="text-xs">Đang khôi phục dự án…</p>}
+        {historyError && <p role="alert" className="text-xs text-red-600">{historyError}</p>}
+      </div>
+
+      <fieldset disabled={restoring || !!historyError || projectStatus === "planning" || projectStatus === "generating"} className="min-w-0 space-y-6">
       {/* Stepper */}
       <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         {STEPS.map((s, i) => (
@@ -387,7 +442,7 @@ export function StudioWorkspace() {
           <p className="text-xs text-slate-400 max-w-sm">
             {project?.status === "failed"
               ? project.error_detail
-              : project?.status === "planning" ? "Đang phân tích nguồn và viết từng scene theo ngân sách token." : "Worker đang dựng nội dung. Video cần tạo giọng, đo audio, kiểm tra bố cục rồi render MP4; có thể mất nhiều phút. Bạn có thể quay lại bằng URL dự án này."}
+              : project?.status === "planning" ? "Đang phân tích nguồn và viết từng scene theo ngân sách token." : "Worker đang dựng nội dung. Video cần tạo giọng, đo audio, kiểm tra bố cục rồi render MP4; có thể mất nhiều phút. Bạn có thể đóng tab và mở lại từ danh sách dự án đã lưu."}
           </p>
           {project?.status === "failed" && (
             <button onClick={startGenerate} className="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Thử lại</button>
@@ -524,6 +579,7 @@ export function StudioWorkspace() {
           <AlertCircle className="w-4 h-4" />{error}
         </div>
       )}
+      </fieldset>
     </div>
   );
 

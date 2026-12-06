@@ -78,7 +78,17 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return data as T;
 }
 
+export type StudioProjectSummary = Pick<StudioProject, "id" | "course_id" | "kind" | "title" | "status">;
+
 export const studioService = {
+  listProjects: (courseId: number) => call<{ projects: StudioProjectSummary[] }>(`projects?course_id=${courseId}`, { cache: "no-store" }),
+  recoverProject: async (courseId: number, savedId: string | null) => {
+    const { projects } = await call<{ projects: StudioProjectSummary[] }>(`projects?course_id=${courseId}`, { cache: "no-store" });
+    const id = savedId || projects.find(p => p.status === "planning" || p.status === "generating")?.id;
+    const project = id ? await call<StudioProject>(`projects/${id}`, { cache: "no-store" }) : null;
+    if (project && project.course_id !== courseId) throw new Error("Dự án không thuộc khóa học này.");
+    return { projects, project };
+  },
   youtubeStatus: (id: string) => call<SharedYoutubeStatus>(`projects/${id}/youtube`),
   uploadVideo: (id: string, payload: Record<string, unknown>) => call<{ upload_id: string }>(`projects/${id}/youtube`, { method: "POST", body: JSON.stringify({ ...payload, confirmed: true }) }),
   uploadStatus: (id: string, uploadId: string) => call<StudioUpload>(`projects/${id}/uploads/${uploadId}`),
@@ -86,7 +96,7 @@ export const studioService = {
   createProject: (payload: { course_id: number; kind: string; title: string; settings?: Record<string, any> }) =>
     call<StudioProject>("projects", { method: "POST", body: JSON.stringify(payload) }),
 
-  getProject: (id: string) => call<StudioProject>(`projects/${id}`),
+  getProject: (id: string) => call<StudioProject>(`projects/${id}`, { cache: "no-store" }),
 
   addContext: (id: string, source: StudioContextSource) =>
     call<{ duplicate: boolean; sources: number; chars?: number }>(
