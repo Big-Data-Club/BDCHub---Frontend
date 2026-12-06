@@ -10,21 +10,21 @@ export const clubValues = [
   {
     title: "Học hỏi không ngừng",
     description:
-      "Trân trọng tiềm năng và phát triển kĩ năng chuyên môn cho từng cá nhân qua các bài giảng chuyên đề chọn lọc.",
+      "Cùng tìm hiểu kiến thức mới qua các bài giảng chuyên đề và trao đổi với người có kinh nghiệm.",
   },
   {
     title: "Dám nghĩ dám làm",
     description:
-      "Tư duy đổi mới sáng tạo, chủ động thử nghiệm các công nghệ dữ liệu và mô hình AI tiên tiến.",
+      "Thử nghiệm công nghệ dữ liệu và các mô hình AI, đặt câu hỏi và kiểm tra ý tưởng bằng kết quả thực tế.",
   },
   {
     title: "Chia sẻ cởi mở",
     description:
-      "Tinh thần Open Learning, Open Sharing cùng xây dựng cộng đồng học thuật vững mạnh.",
+      "Chia sẻ tài liệu, cách làm và cả những điều chưa giải quyết được để cùng thảo luận.",
   },
   {
     title: "Học qua dự án",
     description:
-      "Theo phương châm Learning by Doing, thành viên trải nghiệm thực chiến qua các bài toán và sản phẩm thực tế.",
+      "Áp dụng kiến thức vào bài toán cụ thể, từ bước tìm hiểu, xây dựng đến kiểm thử sản phẩm.",
   },
 ];

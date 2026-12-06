@@ -4,11 +4,15 @@ Only `/` uses this composition. Shared navigation, event pages, project detail
 pages and tenant websites retain their own layouts. `clubData.json` remains the
 source for activities, projects and publications.
 
-Visual references: [Hallmark Studio](https://www.usehallmark.com/themes/studio/)
-for editorial typography and the page grid, and
-[Outcrowd's incident management concept](https://dribbble.com/shots/26742281-Website-for-an-Incident-Management-Platform)
-for subtle blue light accents. Implementation is original CSS and React; no
-theme runtime, copied source or new dependency is included.
+Visual direction: the [NVIDIA homepage](https://www.nvidia.com/en-us/)
+for clear hierarchy, image-led introductions and practical section labels.
+The implementation uses BDC's own blue/white identity, original component/CSS
+layouts and real club photographs. No NVIDIA assets or source are copied.
+Neutral Arial/Helvetica typography is scoped to the homepage and its header;
+Vietnamese headings use complete phrases, without editorial serif italics or
+oversized split slogans. Dark mode uses navy surfaces, soft white text and
+lighter blue links. The dataset, project statuses, publication metadata, anchor
+IDs and destination links are preserved.
 
 The five research areas and four club values live in `content.ts`. The direct
 affiliation is HPC Lab (`https://hpcc.hcmut.edu.vn/`), with HCMUT retained as its
@@ -29,7 +33,8 @@ Sampling is bounded by distance (22 px), time (48 ms) and one pending animation
 frame. Web Animations only animate opacity and scale; no idle frame loop runs.
 Active animations are cancelled on unmount, reduced motion or hidden tabs.
 
-The hero has no large thumbnail. All nine activities use the existing dataset,
+The hero introduces the club alongside the existing Gen 5 group photo, loaded
+with priority and explicit dimensions. All nine activities use the existing dataset,
 with local WebP photos for every event. The original Google image sources were
 retained as the input when optimizing the other five event photos; no replacement
 imagery was invented. Images below the fold load lazily.
@@ -49,8 +54,8 @@ adding a new edition must retain earlier editions. Year End Party is labelled
 2024 and the birthday event is the club's first anniversary. No exact dates
 are inferred for events without a supplied date.
 
-The homepage header shares its paper/navy surface. Five research areas appear
-directly beneath the wordmark, including Artificial Intelligence written in full.
+The homepage header shares its white/navy base surface. Five research areas
+appear in a band below the hero, including Artificial Intelligence written in full.
 Shared navigation retains its existing styling on other routes.
 
 Checks:

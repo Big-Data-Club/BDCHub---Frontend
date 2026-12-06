@@ -1,11 +1,12 @@
 .editorial {
-  background: #f3f5f6;
+  background: #fff;
+  font-family: Arial, Helvetica, sans-serif;
   border-bottom: 1px solid transparent;
   padding-block: 1rem;
   transition: border-color 200ms ease;
 }
 :global(.dark) .editorial {
-  background: #080f1b;
+  background: #0d1623;
 }
 .editorial.scrolled {
   border-bottom-color: #d1dce2;
@@ -31,4 +32,23 @@
   .editorial {
     transition: none;
   }
+}
+
+.editorial :is(h2, p) {
+  font-family: Arial, Helvetica, sans-serif;
+}
+.editorial h2 {
+  font-weight: 600;
+}
+.editorial p {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+
+.editorial button[aria-controls="hpc-school-menu"] {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 3px;
+  font-weight: 600;
 }

@@ -51,15 +51,11 @@ export function ProjectShowcase() {
     >
       <div className={styles.sectionHeading} data-reveal>
         <p className={styles.eyebrow}>Dự án và hướng nghiên cứu</p>
-        <h2 id="projects-title">
-          Bắt đầu từ bài toán.
-          <br />
-          <em>Cùng tìm cách giải.</em>
-        </h2>
+        <h2 id="projects-title">Các bài toán chúng mình đang làm</h2>
         <p className={styles.projectIntro}>
-          Có những công cụ đang được sử dụng, có những hướng phát triển tiếp từ
-          hệ thống và dữ liệu đã có. Cũng có những câu hỏi còn cần thử nghiệm.
-          Đây là các bài toán chúng mình muốn cùng học, làm và kiểm chứng.
+          Các dự án phục vụ học tập, sinh hoạt câu lạc bộ và nghiên cứu. Một số
+          công cụ đã được sử dụng; các hướng còn lại đang tiếp tục được tìm hiểu
+          và thử nghiệm.
         </p>
       </div>
       {clubData.projectGroups.map((group, index) => {

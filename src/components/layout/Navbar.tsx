@@ -51,8 +51,8 @@ export default function Navbar() {
 
   const navItems = [
     { href: "/#about", label: "Về CLB" },
-    { href: "/#activities", label: "Hoạt Động" },
-    { href: "/#projects", label: "Dự Án" },
+    { href: "/#activities", label: "Hoạt động" },
+    { href: "/#projects", label: "Dự án" },
     { href: "/projects/bdchub", label: "BDC Hub" },
   ];
 
@@ -118,7 +118,7 @@ export default function Navbar() {
                 aria-label="Danh mục HPC School 2026"
                 className="flex items-center gap-1.5 text-sm font-bold text-blue-600 dark:text-cyan-400 hover:opacity-90 transition-all py-2 px-3.5 min-h-[44px] bg-blue-50/80 dark:bg-cyan-500/10 rounded-xl border border-blue-200/60 dark:border-cyan-500/20 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:focus-visible:ring-cyan-400"
               >
-                <Sparkles className="w-4 h-4 text-cyan-500 animate-pulse shrink-0" />
+                {!isHome && <Sparkles className="w-4 h-4 text-cyan-500 animate-pulse shrink-0" />}
                 <span>HPC School 2026</span>
                 <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${isHpcDropdownOpen ? "rotate-180" : ""}`} />
               </button>

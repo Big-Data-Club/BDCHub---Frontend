@@ -10,11 +10,7 @@ export function ClubAbout() {
     >
       <div className={styles.sectionHeading} data-reveal>
         <p className={styles.eyebrow}>Về câu lạc bộ</p>
-        <h2 id="about-title">
-          Từ sự tò mò.
-          <br />
-          <em>Đến điều có ích.</em>
-        </h2>
+        <h2 id="about-title">Học và làm cùng nhau</h2>
       </div>
       <div className={styles.aboutGrid}>
         <div data-reveal>
@@ -23,9 +19,9 @@ export function ClubAbout() {
             của phòng thí nghiệm HPC Lab tại HCMUT.
           </p>
           <p className={styles.body}>
-            Đồng hành cùng tinh thần Think Big, Speak Data và phương châm
-            Learning by Doing, BDC tập trung nghiên cứu ứng dụng xử lý dữ liệu
-            lớn, trí tuệ nhân tạo và tính toán hiệu năng cao.
+            Với phương châm Learning by Doing, thành viên BDC tìm hiểu kiến thức
+            qua bài toán cụ thể: từ xử lý dữ liệu lớn, xây dựng ứng dụng AI đến
+            khai thác hệ thống tính toán hiệu năng cao.
           </p>
           <a
             className={styles.affiliation}

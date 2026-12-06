@@ -11,11 +11,7 @@ export function ResearchList() {
       <div className={styles.container}>
         <div className={styles.sectionHeading} data-reveal>
           <p className={styles.eyebrow}>Công bố khoa học</p>
-          <h2 id="publications-title">
-            Những câu hỏi lớn.
-            <br />
-            <em>Những bước tiến mới.</em>
-          </h2>
+          <h2 id="publications-title">Nghiên cứu và công bố</h2>
           <p className={styles.body}>
             Các công trình nghiên cứu của thành viên và giảng viên hướng dẫn.
           </p>

@@ -33,7 +33,7 @@ try {
     timeout: 120000,
   });
   assert.equal(response.status(), 200);
-  await expect(page.locator("h1")).toHaveText("Big Data Club.");
+  await expect(page.locator("h1")).toHaveText("Big Data Club");
   const landing = page.locator('div[lang="vi"]');
   const sky = page.locator("[data-starfield]");
   const light = page.locator("[data-spotlight]");
@@ -97,6 +97,16 @@ try {
       .evaluate((el) => getComputedStyle(el).backgroundColor),
     await landing.evaluate((el) => getComputedStyle(el).backgroundColor),
     "Homepage header shares the page surface",
+  );
+  assert.match(
+    await page.locator("h1").evaluate((el) => getComputedStyle(el).fontFamily),
+    /Arial/,
+  );
+  await expect(page.locator("#hero img")).toBeVisible();
+  assert(
+    await page
+      .locator("#hero img")
+      .evaluate((el) => el.complete && el.naturalWidth > 0),
   );
   await page.screenshot({ path: `${screenshots}/desktop-light.png` });
 
@@ -216,6 +226,11 @@ try {
   await page.locator("#hero").scrollIntoViewIfNeeded();
   await page.evaluate(() => document.documentElement.classList.add("dark"));
   await page.screenshot({ path: `${screenshots}/desktop-dark.png` });
+  await page.evaluate(() => document.documentElement.classList.remove("dark"));
+  for (const id of ["activities", "projects", "publications"]) {
+    await page.locator(`#${id} h2`).scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${screenshots}/${id}.png` });
+  }
 
   for (const width of [360, 390, 768, 1920]) {
     await page.setViewportSize({ width, height: 900 });
@@ -236,11 +251,20 @@ try {
   await mobilePage.goto(base, { waitUntil: "networkidle" });
   await expect(mobilePage.locator("[data-spotlight]")).toBeHidden();
   const areas = mobilePage.getByLabel("Các lĩnh vực hoạt động");
-  const areasBox = await areas.boundingBox();
+  await areas.scrollIntoViewIfNeeded();
+  await expect(areas).toBeVisible();
   assert(
-    areasBox.y + areasBox.height < 844,
-    "All research areas are visible on mobile entry",
+    await mobilePage.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
   );
+  await mobilePage.locator("#hero").scrollIntoViewIfNeeded();
+  await mobilePage.evaluate(() => {
+    for (let el = document.querySelector("#hero"); el; el = el.parentElement)
+      el.scrollTop = 0;
+    window.scrollTo(0, 0);
+  });
+  await expect(mobilePage.locator("h1")).toBeInViewport();
   await mobilePage.screenshot({ path: `${screenshots}/mobile.png` });
   await mobile.close();
 

@@ -12,15 +12,10 @@ export function ClubActivities() {
       <div className={styles.container}>
         <div className={styles.sectionHeading} data-reveal>
           <p className={styles.eyebrow}>Hoạt động cộng đồng</p>
-          <h2 id="activities-title">
-            Gặp nhau.
-            <br />
-            <em>Cùng tiến xa hơn.</em>
-          </h2>
+          <h2 id="activities-title">Hoạt động tại BDC</h2>
           <p className={styles.body}>
-            Nhìn lại những buổi chia sẻ kiến thức, kết nối thành viên và trải
-            nghiệm học thuật tại BDC, từ những hoạt động gần đây đến các dấu mốc
-            đầu tiên.
+            Các buổi chuyên đề, hội thảo và những dịp gặp gỡ của thành viên, từ
+            những ngày đầu thành lập đến nay.
           </p>
         </div>
         <div className={styles.activityGrid}>
@@ -42,7 +37,9 @@ export function ClubActivities() {
               <div className={styles.activityCaption}>
                 <span className={styles.eyebrow}>
                   {activity.type}
-                  {activity.frequency ? ` · ${activity.frequency}` : ""}
+                  {activity.frequency
+                    ? ` · ${activity.frequency.replace("Hàng học kỳ", "Mỗi học kỳ")}`
+                    : ""}
                 </span>
                 <h3>{activity.title}</h3>
                 <p>{activity.description}</p>
