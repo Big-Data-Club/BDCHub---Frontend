@@ -386,27 +386,22 @@ export function GreenAiSeminarClient() {
   return (
     <AmbientEffects
       lang={lang}
-      className={`${styles.pageShell} relative z-10 min-h-screen bg-[#f4faf5] dark:bg-[#05110b] text-slate-900 dark:text-emerald-50 transition-colors duration-200`}
+      className={`${styles.pageShell} relative z-10 min-h-screen bg-[#fafbf9] dark:bg-[#101713] text-slate-900 dark:text-emerald-50 transition-colors duration-200`}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_15%_5%,rgba(22,101,52,0.08),transparent_45%),radial-gradient(ellipse_at_88%_90%,rgba(34,197,94,0.08),transparent_45%)] dark:bg-[radial-gradient(ellipse_at_15%_5%,rgba(16,185,129,0.14),transparent_45%),radial-gradient(ellipse_at_88%_90%,rgba(5,150,105,0.12),transparent_45%)]"
-      />
-
       <SeminarHeader
         lang={lang}
         copy={copy}
         onToggleLang={handleToggleLang}
       />
 
-      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
-        <PosterBanner copy={copy} />
+      <div className="mx-auto max-w-3xl px-5 py-4 sm:px-8 sm:py-6">
+        {step === 1 && !submitted && !alreadySubmitted && <PosterBanner copy={copy} />}
 
         {/* Stepper */}
         {!submitted && !alreadySubmitted && (
           <nav
             aria-label="Form progress"
-            className="mt-6 grid grid-cols-1 sm:grid-flow-col sm:auto-cols-fr gap-2.5"
+            className="mt-6 flex flex-wrap gap-2"
           >
             {stepLabels.map((label, idx) => {
               const target = idx + 1;
@@ -417,7 +412,8 @@ export function GreenAiSeminarClient() {
                   key={target}
                   type="button"
                   onClick={() => handleStepSelect(target)}
-                  className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition-all duration-200 active:scale-95 cursor-pointer ${
+                  aria-current={isActive ? "step" : undefined}
+                  className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-left text-xs font-medium transition-all duration-200 active:scale-95 cursor-pointer ${
                     isActive
                       ? "border-[#166534] dark:border-emerald-400 bg-[#166534] dark:bg-emerald-500 text-white dark:text-emerald-950 shadow-xs"
                       : isDone
@@ -477,7 +473,7 @@ export function GreenAiSeminarClient() {
         )}
 
         {/* Main Card */}
-        <main className="mt-5 rounded-2xl border border-emerald-800/20 dark:border-emerald-500/25 bg-white dark:bg-[#0a1e14] p-5 sm:p-8 shadow-sm dark:shadow-none">
+        <main className="mt-8">
           {submitted ? (
             <SeminarSuccess
               copy={copy}
@@ -541,7 +537,7 @@ export function GreenAiSeminarClient() {
                     type="button"
                     onClick={handleBack}
                     disabled={submitting}
-                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-emerald-800/20 dark:border-emerald-500/25 bg-[#f7fcf8] dark:bg-[#07180f] hover:bg-emerald-50 dark:hover:bg-emerald-900/40 px-5 py-2.5 text-sm font-bold text-[#14532d] dark:text-emerald-200 active:scale-95 transition-all duration-200 cursor-pointer disabled:opacity-50"
+                    className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-md border border-emerald-800/20 dark:border-emerald-500/25 bg-[#f7fcf8] dark:bg-[#07180f] hover:bg-emerald-50 dark:hover:bg-emerald-900/40 px-5 py-2.5 text-sm font-bold text-[#14532d] dark:text-emerald-200 active:scale-95 transition-all duration-200 cursor-pointer disabled:opacity-50"
                   >
                     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                     <span>{copy.btnBack}</span>
@@ -553,7 +549,7 @@ export function GreenAiSeminarClient() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-[#166534] hover:bg-[#14532d] dark:bg-emerald-500 dark:hover:bg-emerald-400 px-6 py-3 text-sm font-bold text-white dark:text-emerald-950 shadow-sm active:scale-95 transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-md bg-[#166534] hover:bg-[#14532d] dark:bg-emerald-500 dark:hover:bg-emerald-400 px-6 py-3 text-sm font-bold text-white dark:text-emerald-950 shadow-sm active:scale-95 transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <span>{primaryLabel}</span>
                   {isSubmitStep ? (

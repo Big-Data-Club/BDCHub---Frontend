@@ -33,7 +33,7 @@ export function Step2Registration({
   return (
     <div className="space-y-6">
       <div className="space-y-1.5 border-b border-emerald-900/10 dark:border-emerald-500/20 pb-4">
-        <h2 className="text-xl sm:text-2xl font-black text-[#14532d] dark:text-emerald-200">
+        <h2 className="text-xl sm:text-2xl font-semibold text-[#14532d] dark:text-emerald-200">
           {copy.step2Heading}
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-300">
@@ -145,7 +145,7 @@ export function Step2Registration({
       </div>
 
       {/* Q6: Program Track (Branching) */}
-      <fieldset className="rounded-2xl border border-[#2d7d4f]/30 dark:border-emerald-500/25 bg-[#f2faf4] dark:bg-[#07180f] p-4 sm:p-5">
+      <fieldset className="rounded-lg border border-[#2d7d4f]/30 dark:border-emerald-500/25 bg-[#f2faf4] dark:bg-[#07180f] p-4 sm:p-5">
         <FieldLabel label={copy.q6Label} required />
         <div className="space-y-2.5">
           {copy.q6Options.map((option) => (

@@ -121,49 +121,48 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
     langButton: "EN",
     langHint: "Switch to English",
     posterBadge: "GREEN AI",
-    posterTitle: "SEMINAR & WORKSHOP",
-    posterSubtitle: "Fundamentals of Green AI & Optimizing LLMs for Edge Devices",
-    posterVenue: "HCMUT CAMPUS 1",
+    posterTitle: "Seminar & Workshop",
+    posterSubtitle: "Nền tảng Green AI và tối ưu LLM trên thiết bị biên",
+    posterVenue: "ĐH Bách khoa TP.HCM · Cơ sở 1",
     posterDate: "22–25/12/2026",
     posterSpeakerName: "GS. Hà Hoài Phương",
     posterSpeakerOrg: "Đại học Bắc Cực Na Uy (UiT)",
     freeRegistration: "Tham dự miễn phí",
-    stepsTwo: ["1. Thông tin chương trình", "2. Thông tin đăng ký"],
+    stepsTwo: ["Chương trình", "Đăng ký"],
     stepsThree: [
-      "1. Thông tin chương trình",
-      "2. Thông tin đăng ký",
-      "3. Chia sẻ Workshop",
+      "Chương trình",
+      "Đăng ký",
+      "Workshop",
     ],
     draftRestored: "Đã khôi phục nội dung bạn đang điền dở trước đó.",
     step1Heading:
       "Đăng ký tham gia: Fundamentals of Green AI & Optimizing LLMs for Edge Devices",
     step1Lead:
       "Chương trình do GS. Hà Hoài Phương — Đại học Bắc Cực Na Uy (UiT) trực tiếp giảng dạy tại HCMUT, dành cho các bạn quan tâm đến việc làm cho mô hình AI nhỏ gọn hơn, chạy hiệu quả hơn và tiết kiệm năng lượng hơn.",
-    programHeading: "Nội dung và lịch học",
+    programHeading: "Lịch chương trình",
     schedule: [
       {
         date: "22–23/12/2026",
         time: "08:30 – 11:50",
         title: "Seminar",
         detail:
-          "Tìm hiểu cách đo tốc độ, năng lượng của mô hình AI; các kỹ thuật tối ưu như quantization, pruning, distillation và những bài toán nghiên cứu còn mở.",
+          "Đo hiệu năng, năng lượng và tìm hiểu quantization, pruning, distillation.",
       },
       {
         date: "24/12/2026",
         time: "08:30 – 11:45",
         title: "Workshop",
         detail:
-          "Thực hành theo cặp trên Google Colab, nén mô hình ngôn ngữ lớn, kiểm tra chất lượng và gửi mô hình đo kiểm trên bo mạch Jetson Orin NX của UiT thông qua dịch vụ đo từ xa.",
+          "Nén LLM theo cặp trên Colab, đánh giá chất lượng và đo kiểm từ xa trên Jetson Orin NX của UiT.",
       },
       {
         date: "25/12/2026",
         time: "09:00 – 10:00",
         title: "Chia sẻ kết quả Workshop",
-        detail: "Các cặp trình bày và trao đổi về kết quả thực hành.",
+        detail: "Trình bày và trao đổi kết quả thực hành.",
       },
     ],
-    pairingNote:
-      "Các bạn tham gia Workshop sẽ được ghép cặp trong buổi Seminar ngày 22/12 và cần dành khoảng 1 giờ vào mỗi chiều 22 và 23/12 để làm bài chuẩn bị.",
+    pairingNote: "Workshop làm theo cặp, ghép nhóm ngày 22/12. Dành khoảng 1 giờ mỗi chiều 22 và 23/12 để làm bài chuẩn bị.",
     benefitHeading: "Điểm nhấn chương trình",
     benefits: [
       "Kiến thức nền tảng về Green AI & tối ưu hóa LLM",
@@ -171,29 +170,24 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
       "Đo kiểm thực tế trên Jetson Orin NX (UiT)",
     ],
     workshopPolicyHeading: "Về đăng ký Workshop",
-    workshopPolicyDesc:
-      "Workshop có tối đa 30 người tham gia để bảo đảm tài nguyên thực hành và hỗ trợ trong buổi học. Ban tổ chức sẽ dựa trên phần chia sẻ của bạn về nhu cầu học tập, kinh nghiệm thực hành và khả năng tham gia để xét đăng ký. Kết quả và thông tin xác nhận tham gia sẽ được gửi qua email.",
-    prepareHeading: "Bạn cần chuẩn bị gì?",
+    workshopPolicyDesc: "Workshop nhận tối đa 30 người, xét theo mục tiêu học, kinh nghiệm và lịch tham gia. Ban tổ chức gửi kết quả qua email.",
+    prepareHeading: "Chuẩn bị cho Workshop",
     prepareItems: [
       "Mang theo laptop cá nhân.",
       "Có tài khoản Google nếu đăng ký Workshop.",
       "Đọc tài liệu và làm phần chuẩn bị trước buổi học (pre-task) theo hướng dẫn.",
       "Slide và phiếu bài tập sử dụng tiếng Anh.",
     ],
-    dataUsageHeading: "Thông tin của bạn được sử dụng như thế nào?",
-    dataUsageDesc:
-      "HPC Lab và Big Data Club sử dụng thông tin đăng ký để tổ chức lớp, xét đăng ký Workshop và gửi thông báo. Những chia sẻ về kinh nghiệm và nhu cầu học tập giúp giảng viên chuẩn bị nội dung phù hợp với người tham dự.",
+    dataUsageHeading: "Sử dụng thông tin đăng ký",
+    dataUsageDesc: "HPC Lab và Big Data Club dùng câu trả lời để tổ chức lớp, xét đăng ký Workshop, chuẩn bị nội dung và gửi thông báo.",
     consentHeading: "Xác nhận",
-    consentLabel:
-      "Mình đã đọc thông tin chương trình và đồng ý để ban tổ chức sử dụng câu trả lời cho các mục đích trên.",
+    consentLabel: "Tôi đã đọc thông tin chương trình và đồng ý cho ban tổ chức sử dụng câu trả lời theo mục đích trên.",
     step2Heading: "Thông tin đăng ký",
-    step2Desc:
-      "Vui lòng điền chính xác thông tin để Ban Tổ Chức thuận tiện liên hệ và gửi xác nhận tham gia.",
+    step2Desc: "Điền thông tin để nhận xác nhận qua email.",
     q1Label: "1. Họ và tên của bạn",
     q1Ph: "Nguyễn Văn A",
     q2Label: "2. Email liên hệ",
-    q2Helper:
-      "Bạn nhớ kiểm tra lại địa chỉ email nhé, vì thông tin tham gia và kết quả đăng ký Workshop sẽ được gửi đến đây.",
+    q2Helper: "Thông tin tham dự và kết quả đăng ký Workshop được gửi qua email này.",
     q2Ph: "ten.ban@hcmut.edu.vn",
     q3Label: "3. Hiện tại, bạn đang là:",
     q3Options: [
@@ -204,17 +198,14 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
       { id: "other", label: "Khác" },
     ],
     q3OtherPh: "Nhập vai trò / công việc hiện tại của bạn…",
-    q4Label: "4. Bạn đang học tập hoặc làm việc tại đâu?",
-    q4Helper:
-      "Bạn ghi tên trường/đơn vị và khoa, ngành hoặc lĩnh vực đang theo học, làm việc nhé.",
+    q4Label: "4. Trường hoặc đơn vị công tác",
+    q4Helper: "Ghi thêm khoa, ngành hoặc lĩnh vực làm việc.",
     q4Ph: "VD: ĐH Bách Khoa TP.HCM — Khoa Khoa học & Kỹ thuật Máy tính",
-    q5Label:
-      "5. Có chủ đề hoặc câu hỏi nào bạn muốn giảng viên dành thêm thời gian trao đổi trong hai buổi Seminar không?",
+    q5Label: "5. Bạn muốn trao đổi chủ đề hoặc câu hỏi nào ở Seminar?",
     q5Optional: "Không bắt buộc",
-    q5Helper:
-      "Bạn có thể chia sẻ một điều đang tò mò, một vấn đề từng gặp hoặc một nội dung muốn hiểu rõ hơn.",
+    q5Helper: "",
     q5Ph: "Chia sẻ chủ đề hoặc câu hỏi bạn quan tâm…",
-    q6Label: "6. Bạn muốn đăng ký tham gia phần nào của chương trình?",
+    q6Label: "6. Bạn muốn tham gia phần nào?",
     q6Options: [
       {
         id: "seminar_only",
@@ -229,30 +220,21 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
         actionBadge: "Chuyển đến phần chia sẻ Workshop",
       },
     ],
-    step3Heading: "Chia sẻ thêm cho Workshop",
+    step3Heading: "Đăng ký Workshop",
     step3Subheading: "Để buổi thực hành phù hợp hơn với bạn",
-    step3Desc1:
-      "Bạn dành thêm vài phút chia sẻ về điều mình muốn thử và kinh nghiệm đã có nhé. Phần này giúp ban tổ chức xét đăng ký, ghép cặp và chuẩn bị hỗ trợ cho buổi thực hành.",
-    step3Desc2:
-      "Mỗi câu viết khoảng 3–5 câu là đủ. Bạn cứ kể từ trải nghiệm của mình; nếu chưa có dự án cụ thể, một ý tưởng muốn thử cũng rất hữu ích.",
-    q7Label:
-      "7. Bạn đang có bài toán hoặc ý tưởng nào khiến bạn muốn tìm hiểu cách tối ưu mô hình AI?",
-    q7Helper:
-      "Có thể là đồ án, nghiên cứu, công việc hoặc một ứng dụng bạn muốn thử. Bạn muốn dùng mô hình để làm gì, chạy trên thiết bị nào và đang gặp hoặc dự đoán sẽ gặp khó khăn gì?",
+    step3Desc1: "Chia sẻ ngắn về kinh nghiệm và điều bạn muốn thực hành để ban tổ chức xét đăng ký, ghép cặp và chuẩn bị hỗ trợ.",
+    step3Desc2: "Bạn có thể viết khoảng 3–5 câu cho mỗi phần. Chưa có đề tài cụ thể, bạn có thể nêu ý tưởng muốn thử.",
+    q7Label: "7. Bạn muốn tối ưu mô hình cho bài toán nào?",
+    q7Helper: "Nêu ý tưởng, thiết bị dự định dùng và khó khăn bạn muốn giải quyết.",
     q7Ph: "Mô tả bài toán, thiết bị mục tiêu hoặc khó khăn bạn đang quan tâm…",
-    q8Label:
-      "8. Bạn đã thử làm gì với Python, Google Colab hoặc các mô hình AI? Có bước nào bạn từng bị vướng không?",
-    q8Helper:
-      "Bạn có thể kể về một bài tập, một lần chạy thử mô hình hoặc một dự án nhỏ. Nếu mới bắt đầu, hãy chia sẻ phần bạn đã học và phần còn cần được hướng dẫn.",
+    q8Label: "8. Bạn đã dùng Python, Colab hoặc mô hình AI như thế nào?",
+    q8Helper: "Kể ngắn về kinh nghiệm đã có hoặc phần cần hướng dẫn nếu mới bắt đầu.",
     q8Ph: "Chia sẻ kinh nghiệm với Python, Colab hoặc mô hình AI của bạn…",
-    q9Label: "9. Sau Workshop, bạn muốn tự làm được điều gì và sẽ áp dụng vào đâu?",
-    q9Helper:
-      "Chẳng hạn, làm mô hình nhẹ hơn để chạy trên thiết bị đang có, đo tốc độ và năng lượng, hoặc tăng tốc mà vẫn giữ chất lượng đầu ra. Bạn hãy chọn điều mình quan tâm nhất và chia sẻ vì sao điều đó hữu ích với mình.",
+    q9Label: "9. Bạn muốn tự làm được gì sau Workshop?",
+    q9Helper: "Nêu kết quả bạn mong muốn và dự định áp dụng.",
     q9Ph: "Điều bạn kỳ vọng tự làm được sau Workshop và hướng áp dụng…",
-    q10Label:
-      "10. Bạn có thể sắp xếp tham gia đầy đủ các hoạt động dành cho nhóm Workshop không?",
-    q10Helper:
-      "Các hoạt động gồm Seminar sáng 22 và 23/12, bài chuẩn bị khoảng 1 giờ vào mỗi chiều, Workshop sáng 24/12 và chia sẻ kết quả từ 09:00–10:00 ngày 25/12.",
+    q10Label: "10. Bạn có thể tham gia đủ lịch Workshop không?",
+    q10Helper: "Gồm Seminar 22–23/12, khoảng 1 giờ chuẩn bị mỗi chiều, thực hành sáng 24/12 và chia sẻ sáng 25/12.",
     q10Options: [
       {
         id: "full",
@@ -268,8 +250,7 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
         label: "Mình cần kiểm tra lại lịch trước khi xác nhận.",
       },
     ],
-    q11Label:
-      "11. Về laptop, tài khoản Google và phần chuẩn bị trước buổi học, bạn đang ở tình trạng nào?",
+    q11Label: "11. Bạn đã có laptop và tài khoản Google chưa?",
     q11Options: [
       {
         id: "ready",
@@ -286,14 +267,12 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
         label: "Mình còn cần hỗ trợ về laptop hoặc tài khoản Google.",
       },
     ],
-    q12Label:
-      "12. Có điều gì bạn muốn ban tổ chức biết để hỗ trợ mình tốt hơn không?",
+    q12Label: "12. Bạn cần hỗ trợ gì thêm?",
     q12Optional: "Không bắt buộc",
-    q12Helper:
-      "Nếu có thời điểm bị trùng lịch, khó khăn khi chuẩn bị hoặc nhu cầu hỗ trợ cụ thể, bạn chia sẻ thêm ở đây nhé.",
+    q12Helper: "Ví dụ: trùng lịch, thiết bị hoặc bài chuẩn bị.",
     q12Ph: "Ghi chú thêm cho Ban Tổ Chức (nếu có)…",
     btnBack: "Quay lại",
-    btnContinue: "Tiếp tục",
+    btnContinue: "Điền thông tin đăng ký",
     btnContinueWorkshop: "Tiếp tục phần Workshop",
     btnSubmit: "Gửi đăng ký",
     btnSubmitting: "Đang gửi đăng ký…",
@@ -341,49 +320,48 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
     langButton: "VI",
     langHint: "Chuyển sang Tiếng Việt",
     posterBadge: "GREEN AI",
-    posterTitle: "SEMINAR & WORKSHOP",
+    posterTitle: "Seminar & Workshop",
     posterSubtitle: "Fundamentals of Green AI & Optimizing LLMs for Edge Devices",
-    posterVenue: "HCMUT CAMPUS 1",
+    posterVenue: "HCMUT · Campus 1",
     posterDate: "22–25 DECEMBER, 2026",
     posterSpeakerName: "Prof. Ha Hoai Phuong",
     posterSpeakerOrg: "UiT The Arctic University of Norway",
     freeRegistration: "Free Registration",
-    stepsTwo: ["1. Program Overview", "2. Registration Details"],
+    stepsTwo: ["Program", "Registration"],
     stepsThree: [
-      "1. Program Overview",
-      "2. Registration Details",
-      "3. Workshop Sharing",
+      "Program",
+      "Registration",
+      "Workshop",
     ],
     draftRestored: "Your previous draft progress has been restored.",
     step1Heading:
       "Register: Fundamentals of Green AI & Optimizing LLMs for Edge Devices",
     step1Lead:
       "Taught in person at HCMUT by Prof. Ha Hoai Phuong — UiT The Arctic University of Norway, for learners interested in making AI models smaller, faster, and more energy-efficient.",
-    programHeading: "Program & Schedule",
+    programHeading: "Schedule",
     schedule: [
       {
         date: "22–23 Dec 2026",
         time: "08:30 – 11:50",
         title: "Seminar",
         detail:
-          "Learn how to measure AI model speed and energy consumption, optimization techniques such as quantization, pruning, and distillation, and open research problems.",
+          "Measure model performance and energy use; explore quantization, pruning and distillation.",
       },
       {
         date: "24 Dec 2026",
         time: "08:30 – 11:45",
         title: "Workshop",
         detail:
-          "Pair hands-on practice on Google Colab: compress a large language model, evaluate output quality, and submit your model for remote benchmarking on UiT's Jetson Orin NX board.",
+          "Work in pairs on Colab to compress an LLM, evaluate quality and benchmark remotely on UiT’s Jetson Orin NX.",
       },
       {
         date: "25 Dec 2026",
         time: "09:00 – 10:00",
         title: "Workshop Results Sharing",
-        detail: "Participant pairs present and discuss their hands-on results.",
+        detail: "Present and discuss the results.",
       },
     ],
-    pairingNote:
-      "Workshop participants will be paired during the 22 Dec Seminar and should reserve about 1 hour on the afternoons of 22 and 23 Dec for pre-task preparation.",
+    pairingNote: "Workshop pairs are formed on 22 Dec. Allow about one hour each afternoon on 22 and 23 Dec for the pre-task.",
     benefitHeading: "Key Benefits",
     benefits: [
       "Green AI & LLM optimization skills",
@@ -391,29 +369,24 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
       "Real benchmarks on Jetson Orin NX (UiT)",
     ],
     workshopPolicyHeading: "About Workshop Registration",
-    workshopPolicyDesc:
-      "The Workshop is capped at 30 participants to ensure computing resources and hands-on support. The organizing committee will review your learning goals, practical experience, and availability to confirm seats. Selection results and confirmation details will be sent via email.",
-    prepareHeading: "What Should You Prepare?",
+    workshopPolicyDesc: "The Workshop has 30 places. Applications are reviewed based on learning goals, experience and availability. Results are sent by email.",
+    prepareHeading: "Workshop preparation",
     prepareItems: [
       "Bring your personal laptop.",
       "Have a Google account if applying for the Workshop.",
       "Read the materials and complete the pre-task as instructed.",
       "Slides and worksheets are in English.",
     ],
-    dataUsageHeading: "How Is Your Information Used?",
-    dataUsageDesc:
-      "HPC Lab and Big Data Club use registration data to organize sessions, review Workshop applications, and send updates. Your background and learning goals help the instructor tailor the content to attendees.",
+    dataUsageHeading: "Use of registration information",
+    dataUsageDesc: "HPC Lab and Big Data Club use your answers to organize sessions, review Workshop applications, prepare teaching materials and send updates.",
     consentHeading: "Confirmation",
-    consentLabel:
-      "I have read the program information and agree to allow the organizing committee to use my responses for the purposes described above.",
+    consentLabel: "I have read the program information and agree to the use of my answers for the purposes above.",
     step2Heading: "Registration Information",
-    step2Desc:
-      "Please enter accurate contact details so the organizing committee can reach out and send your confirmation.",
+    step2Desc: "Enter your details to receive confirmation by email.",
     q1Label: "1. Your Full Name",
     q1Ph: "Nguyen Van A",
     q2Label: "2. Contact Email",
-    q2Helper:
-      "Please double-check your email address, as attendance details and Workshop selection results will be sent here.",
+    q2Helper: "Attendance details and Workshop results will be sent here.",
     q2Ph: "your.name@hcmut.edu.vn",
     q3Label: "3. Currently, you are:",
     q3Options: [
@@ -428,11 +401,9 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
     q4Helper:
       "Include your university/organization and faculty, major, or field of work.",
     q4Ph: "e.g. HCMUT — Faculty of Computer Science and Engineering",
-    q5Label:
-      "5. Are there any topics or questions you would like the instructor to address during the two Seminar days?",
+    q5Label: "5. What would you like to discuss at the Seminar?",
     q5Optional: "Optional",
-    q5Helper:
-      "Feel free to share something you are curious about, a problem you encountered, or a concept you want clarified.",
+    q5Helper: "",
     q5Ph: "Share a topic or question you are interested in…",
     q6Label: "6. Which part of the program would you like to register for?",
     q6Options: [
@@ -449,29 +420,20 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
         actionBadge: "Continue to Workshop section",
       },
     ],
-    step3Heading: "Workshop Application Details",
+    step3Heading: "Workshop application",
     step3Subheading: "Helping us tailor the hands-on session for you",
-    step3Desc1:
-      "Please take a few minutes to share what you want to try and your current experience. This helps the committee review applications, form pairs, and prepare support.",
-    step3Desc2:
-      "Around 3–5 sentences per question is plenty. Write from your own experience; if you do not have a concrete project yet, an idea you want to explore is also helpful.",
-    q7Label:
-      "7. What problem or idea makes you interested in learning how to optimize AI models?",
-    q7Helper:
-      "This could be a thesis, research project, work task, or an application you want to try. What do you want the model to do, which device would it run on, and what challenges do you face or anticipate?",
+    step3Desc1: "Tell us about your experience and what you want to try. This helps us review applications, form pairs and prepare support.",
+    step3Desc2: "Around 3–5 sentences per answer is enough. An idea you want to explore is welcome.",
+    q7Label: "7. What would you like to optimize an AI model for?",
+    q7Helper: "Describe your idea, target device and the problem you want to solve.",
     q7Ph: "Describe the problem, target device, or challenges you expect…",
-    q8Label:
-      "8. What have you tried with Python, Google Colab, or AI models? Have you run into any roadblocks?",
-    q8Helper:
-      "You can mention a coursework exercise, a model test run, or a small project. If you are just starting out, share what you have learned and where you need guidance.",
+    q8Label: "8. How have you used Python, Colab or AI models?",
+    q8Helper: "Describe your experience, or where you would need guidance as a beginner.",
     q8Ph: "Share your experience with Python, Colab, or AI models…",
-    q9Label:
-      "9. After the Workshop, what do you hope to build or do independently, and where will you apply it?",
-    q9Helper:
-      "For example, shrinking a model to fit an existing device, measuring speed and energy, or speeding up inference while preserving quality. Pick what matters most to you and explain why.",
+    q9Label: "9. What would you like to do independently after the Workshop?",
+    q9Helper: "Tell us what result you hope for and how you would use it.",
     q9Ph: "What you aim to accomplish independently and how you will apply it…",
-    q10Label:
-      "10. Can you arrange your schedule to join all activities for the Workshop group?",
+    q10Label: "10. Can you attend the full Workshop schedule?",
     q10Helper:
       "Activities include morning Seminars on 22 & 23 Dec, ~1 hour of afternoon pre-task each day, the Workshop on 24 Dec morning, and results sharing 09:00–10:00 on 25 Dec.",
     q10Options: [
@@ -490,8 +452,7 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
         label: "I need to double-check my schedule before confirming.",
       },
     ],
-    q11Label:
-      "11. What is your readiness regarding a laptop, Google account, and pre-task preparation?",
+    q11Label: "11. Do you have a laptop and a Google account?",
     q11Options: [
       {
         id: "ready",
@@ -508,14 +469,12 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
         label: "I still need support with a laptop or a Google account.",
       },
     ],
-    q12Label:
-      "12. Is there anything else you would like the organizing committee to know so we can support you better?",
+    q12Label: "12. Do you need any additional support?",
     q12Optional: "Optional",
-    q12Helper:
-      "If you have schedule overlaps, preparation difficulties, or specific support needs, please share them here.",
+    q12Helper: "For example, scheduling, equipment or the pre-task.",
     q12Ph: "Additional notes for the organizing committee (optional)…",
     btnBack: "Back",
-    btnContinue: "Continue",
+    btnContinue: "Registration details",
     btnContinueWorkshop: "Continue to Workshop",
     btnSubmit: "Submit Registration",
     btnSubmitting: "Submitting…",

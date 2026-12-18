@@ -19,8 +19,8 @@ export interface SeminarHeaderProps {
 
 export function SeminarHeader({ lang, copy, onToggleLang }: SeminarHeaderProps) {
   return (
-    <header className="sticky top-0 z-40 border-b border-emerald-900/10 dark:border-emerald-500/15 bg-[#f4faf5]/92 dark:bg-[#05120b]/92 backdrop-blur-md transition-colors duration-200">
-      <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <header className="sticky top-0 z-40 border-b border-emerald-900/10 dark:border-emerald-500/15 bg-[#fafbf9]/95 dark:bg-[#101713]/95 backdrop-blur-md transition-colors duration-200">
+      <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3 sm:px-8">
         <Link
           href="/"
           className="flex items-center gap-2.5 min-w-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded-xl"
@@ -44,8 +44,8 @@ export function SeminarHeader({ lang, copy, onToggleLang }: SeminarHeaderProps) 
             </div>
           </div>
           <div className="hidden sm:block min-w-0">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-[#14532d] dark:text-emerald-300 truncate">
-              {copy.posterBadge} · {copy.posterTitle}
+            <p className="text-xs font-semibold tracking-normal text-[#14532d] dark:text-emerald-300 truncate">
+              Green AI 2026
             </p>
             <p className="text-[11px] font-medium text-slate-600 dark:text-emerald-200/70 truncate">
               HPCC × Big Data Club · HCMUT

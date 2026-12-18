@@ -9,3 +9,93 @@
   --ambient-trail-core: rgba(110, 231, 183, 0.45);
   --ambient-trail-mid: rgba(16, 185, 129, 0.16);
 }
+
+.pageShell {
+  font-family: Arial, Helvetica, sans-serif;
+  --font-display: Arial, Helvetica, sans-serif;
+  --font-body: Arial, Helvetica, sans-serif;
+  --seminar-ink: #20312b;
+  --seminar-muted: #56645e;
+  --seminar-line: #dce3df;
+  --seminar-accent: #236245;
+}
+
+:global(.dark) .pageShell {
+  --seminar-ink: #e1e8e4;
+  --seminar-muted: #a6b5ad;
+  --seminar-line: #2c3a33;
+  --seminar-accent: #8dc8a6;
+}
+
+.hero {
+  padding: 36px 0 28px;
+  border-bottom: 1px solid var(--seminar-line);
+  color: var(--seminar-ink);
+}
+
+.eyebrow {
+  margin-bottom: 12px;
+  color: var(--seminar-muted);
+  font-size: 13px;
+}
+
+.hero h1 {
+  font-size: clamp(42px, 7vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.subtitle {
+  max-width: 540px;
+  margin-top: 12px;
+  font-size: clamp(17px, 2.5vw, 21px);
+  line-height: 1.5;
+}
+
+.eventFacts {
+  display: grid;
+  gap: 6px;
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.speakerOrg { color: var(--seminar-muted); }
+.freeNote { margin-top: 10px; color: var(--seminar-accent); font-size: 13px; }
+.program { color: var(--seminar-ink); }
+.program h2 { margin-bottom: 16px; font-size: 20px; font-weight: 600; }
+
+.schedule { list-style: none; margin: 0; padding: 0; }
+.schedule > li {
+  display: grid;
+  grid-template-columns: 144px 1fr;
+  gap: 24px;
+  padding: 17px 0;
+  border-top: 1px solid var(--seminar-line);
+}
+.scheduleDate { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 1.6; }
+.scheduleDate > :first-child { font-weight: 600; }
+.scheduleDate > :last-child { color: var(--seminar-muted); }
+.schedule h3 { font-size: 15px; font-weight: 600; }
+.schedule p { margin-top: 4px; color: var(--seminar-muted); font-size: 14px; line-height: 1.65; }
+.workshopNote { margin: 12px 0 24px; font-size: 13px; color: var(--seminar-muted); line-height: 1.7; }
+.details { padding: 14px 0; border-top: 1px solid var(--seminar-line); font-size: 14px; }
+.details summary { cursor: pointer; font-weight: 500; }
+.details summary:focus-visible { outline: 2px solid var(--seminar-accent); outline-offset: 5px; }
+.details p, .details ul { margin-top: 12px; color: var(--seminar-muted); line-height: 1.7; }
+.details ul { padding-left: 20px; list-style: disc; }
+.consent { margin-top: 24px; font-size: 14px; line-height: 1.65; }
+.consent label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+.consent input { width: 17px; height: 17px; margin-top: 3px; flex-shrink: 0; accent-color: #236245; }
+.consent input:focus-visible { outline: 2px solid var(--seminar-accent); outline-offset: 4px; }
+.footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 36px; padding: 24px 0; border-top: 1px solid var(--seminar-line); color: var(--seminar-muted); font-size: 12px; line-height: 1.7; }
+.contacts { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 5px; }
+.footer a:hover { color: var(--seminar-accent); text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 540px) {
+  .hero { padding-top: 20px; }
+  .schedule > li { grid-template-columns: 1fr; gap: 7px; }
+  .scheduleDate { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
+  .footer { flex-direction: column; gap: 12px; }
+}

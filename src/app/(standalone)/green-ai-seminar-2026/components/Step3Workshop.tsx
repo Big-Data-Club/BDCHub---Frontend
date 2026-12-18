@@ -1,5 +1,4 @@
 import React from "react";
-import { Sparkles } from "lucide-react";
 import { SeminarCopy } from "../translations";
 import {
   ReadinessId,
@@ -33,20 +32,10 @@ export function Step3Workshop({
 }: Step3WorkshopProps) {
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-[#2d7d4f]/30 dark:border-emerald-500/25 bg-[#eef9f1] dark:bg-emerald-950/40 p-5 space-y-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full bg-[#166534] dark:bg-emerald-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white dark:text-emerald-950">
-          <Sparkles className="h-3 w-3" aria-hidden="true" />
-          <span>{copy.step3Heading}</span>
-        </div>
-        <h2 className="text-lg sm:text-xl font-black text-[#14532d] dark:text-emerald-200">
-          {copy.step3Subheading}
-        </h2>
-        <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-          {copy.step3Desc1}
-        </p>
-        <p className="text-xs sm:text-sm font-medium text-[#166534] dark:text-emerald-300 leading-relaxed">
-          {copy.step3Desc2}
-        </p>
+      <div className="space-y-2">
+        <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-100">{copy.step3Heading}</h2>
+        <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-300">{copy.step3Desc1}</p>
+        <p className="text-sm text-slate-600 dark:text-slate-300">{copy.step3Desc2}</p>
       </div>
 
       {/* Q7 */}
