@@ -124,7 +124,7 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
     posterTitle: "Seminar & Workshop",
     posterSubtitle: "Nền tảng Green AI và tối ưu LLM trên thiết bị biên",
     posterVenue: "ĐH Bách khoa TP.HCM · Cơ sở 1",
-    posterDate: "22–25/12/2026",
+    posterDate: "22–24/12/2026",
     posterSpeakerName: "GS. Hà Hoài Phương",
     posterSpeakerOrg: "Đại học Bắc Cực Na Uy (UiT)",
     freeRegistration: "Tham dự miễn phí",
@@ -154,12 +154,6 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
         title: "Workshop",
         detail:
           "Nén LLM theo cặp trên Colab, đánh giá chất lượng và đo kiểm từ xa trên Jetson Orin NX của UiT.",
-      },
-      {
-        date: "25/12/2026",
-        time: "09:00 – 10:00",
-        title: "Chia sẻ kết quả Workshop",
-        detail: "Trình bày và trao đổi kết quả thực hành.",
       },
     ],
     pairingNote: "Workshop làm theo cặp, ghép nhóm ngày 22/12. Dành khoảng 1 giờ mỗi chiều 22 và 23/12 để làm bài chuẩn bị.",
@@ -215,8 +209,8 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
       },
       {
         id: "seminar_and_workshop",
-        label: "Seminar và Workshop, gồm các hoạt động từ ngày 22 đến 25/12.",
-        hint: "Bao gồm Seminar, bài chuẩn bị chiều 22–23/12, thực hành Jetson Orin NX ngày 24/12 và chia sẻ kết quả 25/12.",
+        label: "Seminar và Workshop, gồm các hoạt động từ ngày 22 đến 24/12.",
+        hint: "Bao gồm Seminar, bài chuẩn bị chiều 22–23/12, thực hành Jetson Orin NX ngày 24/12.",
         actionBadge: "Chuyển đến phần chia sẻ Workshop",
       },
     ],
@@ -234,7 +228,7 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
     q9Helper: "Nêu kết quả bạn mong muốn và dự định áp dụng.",
     q9Ph: "Điều bạn kỳ vọng tự làm được sau Workshop và hướng áp dụng…",
     q10Label: "10. Bạn có thể tham gia đủ lịch Workshop không?",
-    q10Helper: "Gồm Seminar 22–23/12, khoảng 1 giờ chuẩn bị mỗi chiều, thực hành sáng 24/12 và chia sẻ sáng 25/12.",
+    q10Helper: "Gồm Seminar 22–23/12, khoảng 1 giờ chuẩn bị mỗi chiều, thực hành sáng 24/12.",
     q10Options: [
       {
         id: "full",
@@ -323,7 +317,7 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
     posterTitle: "Seminar & Workshop",
     posterSubtitle: "Fundamentals of Green AI & Optimizing LLMs for Edge Devices",
     posterVenue: "HCMUT · Campus 1",
-    posterDate: "22–25 DECEMBER, 2026",
+    posterDate: "22–24 DECEMBER, 2026",
     posterSpeakerName: "Prof. Ha Hoai Phuong",
     posterSpeakerOrg: "UiT The Arctic University of Norway",
     freeRegistration: "Free Registration",
@@ -353,12 +347,6 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
         title: "Workshop",
         detail:
           "Work in pairs on Colab to compress an LLM, evaluate quality and benchmark remotely on UiT’s Jetson Orin NX.",
-      },
-      {
-        date: "25 Dec 2026",
-        time: "09:00 – 10:00",
-        title: "Workshop Results Sharing",
-        detail: "Present and discuss the results.",
       },
     ],
     pairingNote: "Workshop pairs are formed on 22 Dec. Allow about one hour each afternoon on 22 and 23 Dec for the pre-task.",
@@ -415,8 +403,8 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
       },
       {
         id: "seminar_and_workshop",
-        label: "Seminar and Workshop (full activities from 22 to 25 December).",
-        hint: "Includes the Seminar, afternoon pre-tasks on 22–23 Dec, Jetson Orin NX Workshop on 24 Dec, and sharing on 25 Dec.",
+        label: "Seminar and Workshop (full activities from 22 to 24 December).",
+        hint: "Includes the Seminar, afternoon pre-tasks on 22–23 Dec, Jetson Orin NX Workshop on 24 Dec.",
         actionBadge: "Continue to Workshop section",
       },
     ],
@@ -435,7 +423,7 @@ export const SEMINAR_COPY: Record<Lang, SeminarCopy> = {
     q9Ph: "What you aim to accomplish independently and how you will apply it…",
     q10Label: "10. Can you attend the full Workshop schedule?",
     q10Helper:
-      "Activities include morning Seminars on 22 & 23 Dec, ~1 hour of afternoon pre-task each day, the Workshop on 24 Dec morning, and results sharing 09:00–10:00 on 25 Dec.",
+      "Activities include morning Seminars on 22 & 23 Dec, ~1 hour of afternoon pre-task each day, and the Workshop on 24 Dec morning.",
     q10Options: [
       {
         id: "full",

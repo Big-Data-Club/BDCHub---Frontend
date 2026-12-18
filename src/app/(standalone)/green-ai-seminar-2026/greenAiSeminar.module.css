@@ -80,11 +80,10 @@
 .schedule h3 { font-size: 15px; font-weight: 600; }
 .schedule p { margin-top: 4px; color: var(--seminar-muted); font-size: 14px; line-height: 1.65; }
 .workshopNote { margin: 12px 0 24px; font-size: 13px; color: var(--seminar-muted); line-height: 1.7; }
-.details { padding: 14px 0; border-top: 1px solid var(--seminar-line); font-size: 14px; }
-.details summary { cursor: pointer; font-weight: 500; }
-.details summary:focus-visible { outline: 2px solid var(--seminar-accent); outline-offset: 5px; }
-.details p, .details ul { margin-top: 12px; color: var(--seminar-muted); line-height: 1.7; }
-.details ul { padding-left: 20px; list-style: disc; }
+.infoSection { padding: 14px 0; border-top: 1px solid var(--seminar-line); font-size: 14px; }
+.infoSection h3 { font-size: 14px; font-weight: 600; }
+.infoSection p, .infoSection ul { margin-top: 12px; color: var(--seminar-muted); line-height: 1.7; }
+.infoSection ul { padding-left: 20px; list-style: disc; }
 .consent { margin-top: 24px; font-size: 14px; line-height: 1.65; }
 .consent label { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 .consent input { width: 17px; height: 17px; margin-top: 3px; flex-shrink: 0; accent-color: #236245; }

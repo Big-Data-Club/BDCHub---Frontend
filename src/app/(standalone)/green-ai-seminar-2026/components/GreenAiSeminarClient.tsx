@@ -149,8 +149,8 @@ export function GreenAiSeminarClient() {
     }
     if (form.programTrack === "seminar_and_workshop") {
       return lang === "vi"
-        ? "Seminar & Workshop (22–25/12/2026)"
-        : "Seminar & Workshop (22–25 Dec 2026)";
+        ? "Seminar & Workshop (22–24/12/2026)"
+        : "Seminar & Workshop (22–24 Dec 2026)";
     }
     return "";
   }, [form.programTrack, lang]);
@@ -171,7 +171,7 @@ export function GreenAiSeminarClient() {
         form.programTrack;
       const trackSummary =
         form.programTrack === "seminar_and_workshop"
-          ? "Seminar & Workshop (22–25/12/2026)"
+          ? "Seminar & Workshop (22–24/12/2026)"
           : "Seminar (22–23/12/2026)";
 
       const scheduleFitVi =
@@ -236,7 +236,7 @@ export function GreenAiSeminarClient() {
         body: JSON.stringify({
           formId: "green-ai-seminar-2026-registration",
           formTitle:
-            "Fundamentals of Green AI & Optimizing LLMs for Edge Devices (22–25/12/2026)",
+            "Fundamentals of Green AI & Optimizing LLMs for Edge Devices (22–24/12/2026)",
           sheetName: "Green_AI_Seminar_2026",
           formType: "registration",
           questions,

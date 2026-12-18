@@ -29,15 +29,15 @@ export function Step1ProgramInfo({ copy, agreed, error, onToggleAgree }: Step1Pr
         ))}
       </ol>
       <p className={styles.workshopNote}>{copy.workshopPolicyDesc}</p>
-      <details className={styles.details}>
-        <summary>{copy.prepareHeading}</summary>
+      <section className={styles.infoSection}>
+        <h3>{copy.prepareHeading}</h3>
         <p>{copy.pairingNote}</p>
         <ul>{copy.prepareItems.map((item) => <li key={item}>{item}</li>)}</ul>
-      </details>
-      <details className={styles.details}>
-        <summary>{copy.dataUsageHeading}</summary>
+      </section>
+      <section className={styles.infoSection}>
+        <h3>{copy.dataUsageHeading}</h3>
         <p>{copy.dataUsageDesc}</p>
-      </details>
+      </section>
       <div className={styles.consent}>
         <label>
           <input
