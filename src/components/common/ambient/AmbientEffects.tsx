@@ -7,9 +7,11 @@ import styles from "./ambient.module.css";
 export function AmbientEffects({
   children,
   className = "",
+  lang = "vi",
 }: {
   children: ReactNode;
   className?: string;
+  lang?: string;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const light = useRef<HTMLDivElement>(null);
@@ -157,7 +159,7 @@ export function AmbientEffects({
   }, []);
 
   return (
-    <div ref={root} className={`${styles.effects} ${className}`} lang="vi">
+    <div ref={root} className={`${styles.effects} ${className}`} lang={lang}>
       {children}
       <div
         ref={light}

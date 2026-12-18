@@ -2,40 +2,74 @@ import { NextRequest, NextResponse } from 'next/server';
 import { GOOGLE_SCRIPT_URL } from '@/constants';
 
 const RECRUITMENT_FORM_ID = 'bdc-recruitment-2026-participant';
+const SEMINAR_FORM_ID = 'green-ai-seminar-2026-registration';
 
-async function queueRecruitmentConfirmation(body: Record<string, unknown>) {
-  const answers = body.answers as Record<string, unknown> | undefined;
-  const email = typeof answers?.email_confirmation === 'string' ? answers.email_confirmation.trim() : '';
-  const fullName = typeof answers?.full_name === 'string' ? answers.full_name.trim() : '';
-  const department = typeof answers?.department === 'string' ? answers.department.trim() : '';
+async function postInternalConfirmation(path: string, payload: Record<string, string>) {
   const backendUrl = process.env.BACKEND_URL;
   const internalSecret = process.env.AI_SERVICE_SECRET;
 
-  if (!email || !fullName || !backendUrl || !internalSecret) {
-    console.warn('Recruitment confirmation was not queued: required mail configuration or applicant fields are missing.');
+  if (!backendUrl || !internalSecret) {
+    console.warn('Confirmation email was not queued: required mail configuration is missing.');
     return false;
   }
 
   try {
-    const response = await fetch(`${backendUrl}/api/internal/recruitment/confirmation`, {
+    const response = await fetch(`${backendUrl}${path}`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'X-Internal-Service-Secret': internalSecret,
       },
-      body: JSON.stringify({ email, fullName, department }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(8_000),
     });
 
     if (!response.ok) {
-      console.error('Recruitment confirmation service rejected the request:', response.status);
+      console.error('Confirmation mail service rejected the request:', response.status);
       return false;
     }
     return true;
   } catch (error) {
-    console.error('Unable to queue recruitment confirmation email:', error);
+    console.error('Unable to queue confirmation email:', error);
     return false;
   }
+}
+
+async function queueFormConfirmation(body: Record<string, unknown>) {
+  const formId = typeof body.formId === 'string' ? body.formId : '';
+  const answers = body.answers as Record<string, unknown> | undefined;
+
+  if (formId === RECRUITMENT_FORM_ID) {
+    const email = typeof answers?.email_confirmation === 'string' ? answers.email_confirmation.trim() : '';
+    const fullName = typeof answers?.full_name === 'string' ? answers.full_name.trim() : '';
+    const department = typeof answers?.department === 'string' ? answers.department.trim() : '';
+    if (!email || !fullName) {
+      console.warn('Recruitment confirmation was not queued: applicant fields are missing.');
+      return false;
+    }
+    return postInternalConfirmation('/api/internal/recruitment/confirmation', { email, fullName, department });
+  }
+
+  if (formId === SEMINAR_FORM_ID) {
+    const email = typeof answers?.email === 'string' ? answers.email.trim() : '';
+    const fullName = typeof answers?.full_name === 'string' ? answers.full_name.trim() : '';
+    const eventTitle = typeof body.formTitle === 'string' ? body.formTitle.trim() : 'Green AI Seminar & Workshop 2026';
+    const sessions = typeof answers?.program_track === 'string' ? answers.program_track.trim() : '';
+    const lang = typeof answers?.form_language === 'string' ? answers.form_language.trim() : 'vi';
+    if (!email || !fullName) {
+      console.warn('Seminar confirmation was not queued: registrant fields are missing.');
+      return false;
+    }
+    return postInternalConfirmation('/api/internal/forms/seminar-confirmation', {
+      email,
+      fullName,
+      eventTitle,
+      sessions,
+      lang,
+    });
+  }
+
+  return false;
 }
 
 export async function POST(request: NextRequest) {
@@ -84,9 +118,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const confirmationEmailQueued = body.formId === RECRUITMENT_FORM_ID
-      ? await queueRecruitmentConfirmation(body)
-      : false;
+    const confirmationEmailQueued = await queueFormConfirmation(body);
 
     return NextResponse.json({
       success: true,

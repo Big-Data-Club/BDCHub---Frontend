@@ -1,0 +1,11 @@
+.pageShell {
+  --ambient-trail-core: rgba(22, 138, 75, 0.34);
+  --ambient-trail-mid: rgba(34, 197, 94, 0.14);
+  --ambient-trail-core-dark: rgba(110, 231, 183, 0.45);
+  --ambient-trail-mid-dark: rgba(16, 185, 129, 0.16);
+}
+
+:global(.dark) .pageShell {
+  --ambient-trail-core: rgba(110, 231, 183, 0.45);
+  --ambient-trail-mid: rgba(16, 185, 129, 0.16);
+}

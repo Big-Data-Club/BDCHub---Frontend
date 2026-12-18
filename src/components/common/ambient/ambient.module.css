@@ -48,16 +48,16 @@
   opacity: 0;
   background: radial-gradient(
     circle,
-    #367fff55,
-    #4b8eff1c 25%,
+    var(--ambient-trail-core, #367fff55),
+    var(--ambient-trail-mid, #4b8eff1c) 25%,
     transparent 65%
   );
 }
 :global(.dark) .trailPoint i {
   background: radial-gradient(
     circle,
-    #badfff80,
-    #589fff26 25%,
+    var(--ambient-trail-core-dark, #badfff80),
+    var(--ambient-trail-mid-dark, #589fff26) 25%,
     transparent 65%
   );
 }
