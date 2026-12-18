@@ -28,7 +28,7 @@
 }
 
 .hero {
-  padding: 36px 0 28px;
+  padding: 12px 0 28px;
   border-bottom: 1px solid var(--seminar-line);
   color: var(--seminar-ink);
 }
@@ -107,7 +107,7 @@
 .footer a:hover { color: var(--seminar-accent); text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 540px) {
-  .hero { padding-top: 20px; }
+  .hero { padding-top: 8px; }
   .schedule > li { grid-template-columns: 1fr; gap: 7px; }
   .scheduleDate { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
   .footer { flex-direction: column; gap: 12px; }

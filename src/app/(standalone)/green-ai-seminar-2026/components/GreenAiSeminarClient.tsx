@@ -394,7 +394,7 @@ export function GreenAiSeminarClient() {
         onToggleLang={handleToggleLang}
       />
 
-      <div className="mx-auto max-w-3xl px-5 py-4 sm:px-8 sm:py-6">
+      <div className="mx-auto max-w-3xl px-5 pt-2 pb-4 sm:px-8 sm:pb-6">
         {step === 1 && !submitted && !alreadySubmitted && <PosterBanner copy={copy} />}
 
         {/* Stepper */}
