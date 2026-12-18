@@ -20,6 +20,7 @@ import {
   SeminarFormData,
   validateSeminarStep,
 } from "../types";
+
 import { PosterBanner } from "./PosterBanner";
 import { SeminarFooter } from "./SeminarFooter";
 import { SeminarHeader } from "./SeminarHeader";
