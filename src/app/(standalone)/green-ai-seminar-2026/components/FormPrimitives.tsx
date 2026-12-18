@@ -11,6 +11,7 @@ export const seminarInputCls =
   "focus:border-[#166534] dark:focus:border-emerald-400 " +
   "focus:ring-2 focus:ring-emerald-600/20 dark:focus:ring-emerald-400/20";
 
+  
 export const seminarErrorInputCls =
   "border-rose-500 dark:border-rose-400 focus:border-rose-500 focus:ring-rose-500/20";
 
