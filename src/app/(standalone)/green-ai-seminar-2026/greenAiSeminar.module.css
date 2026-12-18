@@ -34,9 +34,19 @@
 }
 
 .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   margin-bottom: 12px;
   color: var(--seminar-muted);
   font-size: 13px;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 2px;
+  background: var(--seminar-accent);
 }
 
 .hero h1 {
@@ -60,6 +70,10 @@
   font-size: 14px;
   line-height: 1.6;
 }
+
+.eventDate { font-weight: 600; color: var(--seminar-accent); }
+.eventVenue { display: flex; align-items: flex-start; gap: 7px; }
+.eventVenue svg { flex-shrink: 0; margin-top: 3px; color: var(--seminar-accent); }
 
 .speakerOrg { color: var(--seminar-muted); }
 .freeNote { margin-top: 10px; color: var(--seminar-accent); font-size: 13px; }
