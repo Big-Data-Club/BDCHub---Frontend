@@ -113,7 +113,7 @@ function SearchResults({ result, role, courseId, openConcept }: {
 }) {
   const { results, trace } = result;
   return (
-    <section className="space-y-2" aria-label="Kết quả tra cứu">
+    <section className="min-w-0 space-y-2" aria-label="Kết quả tra cứu">
       <p role="status" className={secondary}>
         {results.length ? `${results.length} đoạn trích · ${(trace.elapsed_ms / 1000).toFixed(1)} giây truy xuất` : "Chưa tìm thấy đoạn phù hợp. Hãy thử từ khóa trong bài hoặc tên khái niệm."}
       </p>
@@ -161,7 +161,7 @@ export function CourseSearchDialog({ role, preferredCourse }: { role: CourseSear
   }
 
   return (
-    <DialogContent className="max-h-[90dvh] w-[calc(100%-1rem)] max-w-2xl overflow-y-auto rounded-xl border-slate-200 bg-slate-50 p-4 sm:p-6 dark:border-blue-500/20 dark:bg-[#070E1C]">
+    <DialogContent className="max-h-[90dvh] w-[calc(100%-1rem)] max-w-2xl grid-cols-1 overflow-x-hidden overflow-y-auto rounded-xl border-slate-200 bg-slate-50 p-4 sm:p-6 dark:border-blue-500/20 dark:bg-[#070E1C]">
       <DialogHeader className="pr-7 text-left">
         <DialogTitle className="flex items-center gap-2"><Search aria-hidden className="size-5 text-blue-600 dark:text-cyan-400" />Tra cứu tài liệu</DialogTitle>
         <DialogDescription>Tìm đoạn bài giảng, slide hoặc video trong khóa học.</DialogDescription>

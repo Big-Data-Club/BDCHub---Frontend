@@ -17,7 +17,7 @@ export function ReferencePreview({ reference, onClose, readOnly = false }: {
   const href = readOnly ? undefined : location?.href || (reference?.source_type === "web" ? safeReferenceUrl(reference.url) : undefined);
   return (
     <Dialog open={!!reference} onOpenChange={open => { if (!open) onClose(); }}>
-      <DialogContent className="max-h-[85dvh] max-w-2xl overflow-y-auto border-slate-200 bg-white text-slate-900 dark:border-blue-500/20 dark:bg-[#0F1E35] dark:text-slate-100">
+      <DialogContent className="max-h-[85dvh] w-[calc(100%-1rem)] max-w-2xl grid-cols-1 overflow-x-hidden overflow-y-auto border-slate-200 bg-white text-slate-900 dark:border-blue-500/20 dark:bg-[#0F1E35] dark:text-slate-100">
         <DialogHeader>
           <DialogTitle>{location?.lessonTitle || reference?.title || "Nguồn tham chiếu"}</DialogTitle>
           <DialogDescription>Đoạn trích được truy xuất trong lượt trả lời này.</DialogDescription>
