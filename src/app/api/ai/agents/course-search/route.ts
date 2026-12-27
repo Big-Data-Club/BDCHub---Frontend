@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "@/app/api/auth/[...nextauth]/authOptions";
 
 export async function POST(request: NextRequest) {
+  // The upstream scope check must use the signed-in user, even when a course is selected in the browser.
   const session = await getServerSession(authOptions);
   const userId = Number(session?.user?.id);
   if (!Number.isSafeInteger(userId) || userId <= 0) {
