@@ -17,7 +17,8 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     <div className="min-h-screen flex flex-col justify-center px-4 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md mb-8 flex flex-row items-center justify-center gap-4">
         {tenant ? (
-          tenant.logo && <Link href={`/${tenant.slug}`} aria-label={`Trang chủ ${tenant.name}`}>
+          tenant.logo && 
+          <Link href={`/${tenant.slug}`} aria-label={`Trang chủ ${tenant.name}`}>
             <Image src={tenant.logo} alt={tenant.name} width={80} height={80} priority className="rounded-full bg-white" />
           </Link>
         ) : <Logo />}
