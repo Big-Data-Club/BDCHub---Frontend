@@ -8,7 +8,7 @@
  */
 import { useRef, useEffect, useCallback, useMemo, useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "@/lib/tenant/navigation";
-import { MessageSquare, Sidebar, Cpu, ArrowDown } from "lucide-react";
+import { MessageSquare, Sidebar, Cpu, ArrowDown, Search } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { cn } from "@/lib/utils";
 import { useAgentChat } from "@/hooks/lms/agent/useAgentChat";
@@ -16,6 +16,8 @@ import { usePageContext } from "@/hooks/common/usePageContext";
 import { mentorQuestions } from "@/features/workspace/utils/mentorNote";
 import { AgentMessageItem } from "./AgentMessageItem";
 import { AgentInputBar } from "./AgentInputBar";
+import { Dialog, DialogTrigger } from "@/components/ui/dialog";
+import { CourseSearchDialog } from "./CourseSearchDialog";
 import {
   ConversationSidebar,
   type ConversationSidebarHandle,
@@ -103,6 +105,8 @@ export function AgentChatPanel({
   );
 
   const pageContext = usePageContext();
+  const activeCourseId = courseId || (pageContext?.courseId ? Number(pageContext.courseId) : undefined);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const {
     messages,
@@ -119,7 +123,7 @@ export function AgentChatPanel({
     renameSession,
   } = useAgentChat({
     agentType,
-    courseId: courseId || (pageContext?.courseId ? Number(pageContext.courseId) : undefined),
+    courseId: activeCourseId,
     initialSessionId: propSessionId,
     initialMessages,
     userId: effectiveUserId,
@@ -133,6 +137,7 @@ export function AgentChatPanel({
   // - Esc: closes active Console or Sidebar panel
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (searchOpen) return;
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "c") {
         e.preventDefault();
         setConsoleOpen((prev) => !prev);
@@ -149,7 +154,7 @@ export function AgentChatPanel({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [consoleOpen, sidebarOpen, startNewChat]);
+  }, [consoleOpen, sidebarOpen, startNewChat, searchOpen]);
 
   const lastAssistantMsg = [...messages].reverse().find((m) => m.role === "assistant") || null;
 
@@ -313,21 +318,29 @@ export function AgentChatPanel({
           </button>
         )}
 
-        <button
-          onClick={() => setConsoleOpen(!consoleOpen)}
-          aria-label={consoleOpen ? "Ẩn nhật ký AI Console" : "Hiện nhật ký AI Console"}
-          className={cn(
-            "absolute top-3 right-4 z-30",
-            "p-2 sm:px-3 sm:py-1.5 rounded-xl backdrop-blur-md transition-all duration-200 active:scale-95 flex items-center gap-1.5 text-xs font-semibold cursor-pointer border shadow-xs",
-            consoleOpen
-              ? "text-blue-600 bg-blue-50/90 border-blue-200 dark:text-cyan-400 dark:bg-blue-950/70 dark:border-cyan-500/30"
-              : "bg-white/80 dark:bg-[#070E1C]/80 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-blue-500/20 hover:bg-slate-100 dark:hover:bg-[#162644]"
-          )}
-          title={consoleOpen ? "Ẩn Console (Ctrl+Shift+C)" : "Hiện Console Debugger (Ctrl+Shift+C)"}
-        >
-          <Cpu className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
-          <span className="hidden sm:inline">Console</span>
-        </button>
+        <div className="absolute right-4 top-3 z-30 flex items-center gap-1.5">
+          <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+            <DialogTrigger className="flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white/80 p-2 text-xs font-semibold text-slate-600 shadow-xs backdrop-blur-md hover:bg-slate-100 sm:px-3 sm:py-1.5 dark:border-blue-500/20 dark:bg-[#070E1C]/80 dark:text-slate-300 dark:hover:bg-[#162644]">
+              <Search aria-hidden className="size-4 text-blue-600 dark:text-cyan-400" />
+              Tra cứu
+            </DialogTrigger>
+            {searchOpen && <CourseSearchDialog key={`${effectiveUserId}:${agentType}:${activeCourseId}`} role={agentType === "mentor" ? "student" : "teacher"} preferredCourse={activeCourseId} />}
+          </Dialog>
+          <button
+            onClick={() => setConsoleOpen(!consoleOpen)}
+            aria-label={consoleOpen ? "Ẩn nhật ký AI Console" : "Hiện nhật ký AI Console"}
+            className={cn(
+              "p-2 sm:px-3 sm:py-1.5 rounded-xl backdrop-blur-md transition-all duration-200 active:scale-95 flex items-center gap-1.5 text-xs font-semibold cursor-pointer border shadow-xs",
+              consoleOpen
+                ? "text-blue-600 bg-blue-50/90 border-blue-200 dark:text-cyan-400 dark:bg-blue-950/70 dark:border-cyan-500/30"
+                : "bg-white/80 dark:bg-[#070E1C]/80 text-slate-600 dark:text-slate-300 border-slate-200/80 dark:border-blue-500/20 hover:bg-slate-100 dark:hover:bg-[#162644]"
+            )}
+            title={consoleOpen ? "Ẩn Console (Ctrl+Shift+C)" : "Hiện Console Debugger (Ctrl+Shift+C)"}
+          >
+            <Cpu className="w-4 h-4 text-blue-600 dark:text-cyan-400" />
+            <span className="hidden sm:inline">Console</span>
+          </button>
+        </div>
 
         {/* Messages area */}
         <div
