@@ -1,16 +1,19 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { ExternalLink, Loader2, Search } from "lucide-react";
+import { useId, useState, type FormEvent } from "react";
+import { CircleAlert, ExternalLink, FileText, GitBranch, Info, Loader2, Search, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Disclosure } from "@/components/lms/shared/Disclosure";
+import MarkdownRenderer from "@/components/markdown/MarkdownRenderer";
 import { useCourseSearch } from "@/hooks/lms/agent/useCourseSearch";
 import Link from "@/lib/tenant/Link";
 import { formatReferenceTime, referenceLessonUrl, referenceTimeRange } from "@/lib/agent-reference-location";
 import type { CourseSearchHit, CourseSearchProfile, CourseSearchResult, CourseSearchRole } from "@/types/ai/courseSearch";
 
-const box = "rounded-xl border border-slate-200/80 bg-white p-3 dark:border-blue-500/20 dark:bg-[#0A1628]";
+const box = "rounded-xl border border-slate-200/80 bg-white p-3 shadow-xs dark:border-blue-500/20 dark:bg-[#0A1628]";
 const secondary = "text-sm text-slate-600 dark:text-slate-400";
 const action = "text-sm font-medium text-blue-700 hover:underline dark:text-cyan-400";
 const graphStatus = {
@@ -30,9 +33,8 @@ function SearchProfile({ profile, role, error, retry, openConcept }: {
   profile?: CourseSearchProfile; role: CourseSearchRole; error: string; retry: () => void; openConcept: (title: string) => void;
 }) {
   return (
-    <details className={box}>
-      <summary className="cursor-pointer text-sm font-semibold">{role === "student" ? "Hồ sơ học tập của tôi" : "Hồ sơ giảng dạy của khóa"}</summary>
-      <div className={`mt-2 space-y-2 ${secondary}`}>
+    <Disclosure className={box} icon={UserRound} title={role === "student" ? "Hồ sơ học tập của tôi" : "Hồ sơ giảng dạy của khóa"}>
+      <div className={`space-y-2 ${secondary}`}>
         {(error || profile?.status === "unavailable") && (
           <p>{error || "Tạm thời chưa lấy được hồ sơ."} <button type="button" className={action} onClick={retry}>Thử lại</button></p>
         )}
@@ -56,7 +58,7 @@ function SearchProfile({ profile, role, error, retry, openConcept }: {
           </>
         )}
       </div>
-    </details>
+    </Disclosure>
   );
 }
 
@@ -67,26 +69,36 @@ function SearchResultCard({ hit, role, courseId }: { hit: CourseSearchHit; role:
     ? `/lms/teacher/courses/${courseId}/content`
     : referenceLessonUrl(courseId, reference.content_id ?? 0, reference.page_number, time);
   return (
-    <li className={`${box} min-w-0 space-y-2`}>
-      <h3 className="break-words text-sm font-semibold">{reference.title}</h3>
-      <p className="text-xs text-slate-600 dark:text-slate-400">
-        {[reference.page_number ? `Trang ${reference.page_number}` : null, time ? `Video · ${formatReferenceTime(time.start)}` : null, trace.concept].filter(Boolean).join(" · ")}
-      </p>
-      <p className="max-h-40 overflow-auto whitespace-pre-wrap break-words text-sm leading-6">{reference.content}</p>
-      <details className={secondary}>
-        <summary className="cursor-pointer font-medium">Vì sao hiện kết quả này?</summary>
-        <ul className="mt-2 space-y-1">
-          {trace.keyword_rank && <li>Khớp từ khóa · hạng {trace.keyword_rank}</li>}
-          {trace.vector_rank && <li>Gần về ngữ nghĩa · hạng {trace.vector_rank}</li>}
-          {trace.via_graph && <li>Được tìm thấy qua khái niệm liên quan</li>}
-          {trace.parent_context && <li>Đoạn trích có thêm ngữ cảnh xung quanh</li>}
-          {trace.profile_boost && <li>Được tăng điểm theo kiến thức tiên quyết cần ôn</li>}
-          <li>{trace.base_rank ? `Trước khi mở rộng: hạng ${trace.base_rank} · ` : ""}Kết quả cuối: hạng {hit.rank}</li>
-        </ul>
-      </details>
-      {lessonHref && <Link className={`inline-flex items-center gap-1.5 ${action}`} href={lessonHref} target="_blank" rel="noopener noreferrer">
-        {role === "teacher" ? "Mở nội dung khóa học" : time ? "Mở đoạn video" : "Mở bài học"}<ExternalLink aria-hidden className="size-3.5" />
-      </Link>}
+    <li className={`${box} min-w-0 space-y-3 sm:p-4`}>
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-cyan-400">
+          <FileText aria-hidden className="size-4" />
+        </span>
+        <div className="min-w-0">
+          <h3 className="break-words text-sm font-semibold">{reference.title}</h3>
+          {(reference.page_number || time || trace.concept) && (
+            <p className="mt-0.5 break-words text-xs text-slate-600 dark:text-slate-400">
+              {[reference.page_number ? `Trang ${reference.page_number}` : null, time ? `Video · ${formatReferenceTime(time.start)}` : null, trace.concept].filter(Boolean).join(" · ")}
+            </p>
+          )}
+        </div>
+      </div>
+      <MarkdownRenderer content={reference.content} variant="chat" className="min-w-0 break-words rounded-lg bg-slate-50 px-3 py-2.5 dark:bg-[#070E1C]/70" />
+      <div className="flex flex-wrap items-start justify-between gap-x-3 border-t border-slate-100 pt-1 dark:border-blue-500/15">
+        <Disclosure className={secondary} icon={Info} title="Vì sao hiện kết quả này?">
+          <ul className="space-y-1 text-xs leading-relaxed">
+            {trace.keyword_rank && <li>Khớp từ khóa · hạng {trace.keyword_rank}</li>}
+            {trace.vector_rank && <li>Gần về ngữ nghĩa · hạng {trace.vector_rank}</li>}
+            {trace.via_graph && <li>Được tìm thấy qua khái niệm liên quan</li>}
+            {trace.parent_context && <li>Đoạn trích thuộc một phần ngữ cảnh dài hơn trong bài</li>}
+            {trace.profile_boost && <li>Được tăng điểm theo kiến thức tiên quyết cần ôn</li>}
+            <li>{trace.base_rank ? `Trước khi mở rộng: hạng ${trace.base_rank} · ` : ""}Kết quả cuối: hạng {hit.rank}</li>
+          </ul>
+        </Disclosure>
+        {lessonHref && <Link className={`inline-flex min-h-9 items-center gap-1.5 px-2 ${action}`} href={lessonHref} target="_blank" rel="noopener noreferrer">
+          {role === "teacher" ? "Mở nội dung khóa học" : time ? "Mở đoạn video" : "Mở bài học"}<ExternalLink aria-hidden className="size-3.5" />
+        </Link>}
+      </div>
     </li>
   );
 }
@@ -105,9 +117,8 @@ function SearchResults({ result, role, courseId, openConcept }: {
       <p role="status" className={secondary}>
         {results.length ? `${results.length} đoạn trích · ${(trace.elapsed_ms / 1000).toFixed(1)} giây truy xuất` : "Chưa tìm thấy đoạn phù hợp. Hãy thử từ khóa trong bài hoặc tên khái niệm."}
       </p>
-      <details className={box}>
-        <summary className="cursor-pointer text-sm font-semibold">Luồng truy xuất</summary>
-        <div className={`mt-2 space-y-1 ${secondary}`}>
+      <Disclosure className={box} icon={GitBranch} title="Luồng truy xuất">
+        <div className={`space-y-1 ${secondary}`}>
           <p>Từ khóa và ngữ nghĩa → {trace.candidate_count} đoạn ứng viên → {results.length} kết quả</p>
           <p>{graphStatus[trace.graph_status]}</p>
           {trace.prerequisites.length > 0 && (
@@ -123,7 +134,7 @@ function SearchResults({ result, role, courseId, openConcept }: {
           ))}</ul>}
           {trace.personalization !== "off" && <p>{profileStatus[trace.personalization]}</p>}
         </div>
-      </details>
+      </Disclosure>
       <ol className="space-y-2">
         {results.map(hit => <SearchResultCard key={hit.chunk_id} hit={hit} courseId={courseId} role={role} />)}
       </ol>
@@ -133,6 +144,7 @@ function SearchResults({ result, role, courseId, openConcept }: {
 
 export function CourseSearchDialog({ role, preferredCourse }: { role: CourseSearchRole; preferredCourse?: number }) {
   const data = useCourseSearch(role, preferredCourse);
+  const coursePickerId = useId();
   const [query, setQuery] = useState("");
   const [graph, setGraph] = useState(true);
   const [personalize, setPersonalize] = useState(false);
@@ -155,14 +167,18 @@ export function CourseSearchDialog({ role, preferredCourse }: { role: CourseSear
         <DialogDescription>Tìm đoạn bài giảng, slide hoặc video trong khóa học.</DialogDescription>
       </DialogHeader>
       <form className={`space-y-3 ${box}`} onSubmit={submit}>
-        <label className="grid gap-1 text-sm font-medium">
-          Khóa học
-          <select value={data.courseId} onChange={e => data.chooseCourse(Number(e.target.value))} className="h-10 w-full rounded-lg border border-slate-200 bg-white px-2 text-sm dark:border-blue-500/25 dark:bg-[#070E1C]">
-            <option value={0}>{data.coursesLoading ? "Đang tải khóa học…" : "Chọn khóa học"}</option>
-            {preferredCourse && !data.courses.some(course => course.id === preferredCourse) && <option value={preferredCourse}>Khóa đang mở</option>}
-            {data.courses.map(course => <option key={course.id} value={course.id}>{course.title}</option>)}
-          </select>
-        </label>
+        <div className="grid gap-1.5">
+          <label className="text-sm font-medium" htmlFor={coursePickerId}>Khóa học</label>
+          <Select value={data.courseId ? String(data.courseId) : ""} onValueChange={value => data.chooseCourse(Number(value))}>
+            <SelectTrigger id={coursePickerId} className="h-10 rounded-lg border-slate-200 bg-white dark:bg-[#070E1C]">
+              <SelectValue placeholder={data.coursesLoading ? "Đang tải khóa học…" : "Chọn khóa học"} />
+            </SelectTrigger>
+            <SelectContent className="w-[var(--radix-select-trigger-width)]">
+              {preferredCourse && !data.courses.some(course => course.id === preferredCourse) && <SelectItem value={String(preferredCourse)}>Khóa đang mở</SelectItem>}
+              {data.courses.map(course => <SelectItem key={course.id} value={String(course.id)}>{course.title}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
         {data.coursesError && <p role="alert" className={secondary}>Chưa tải được danh sách khóa học. <button type="button" onClick={data.retryCourses} className={action}>Thử lại</button></p>}
         {!data.coursesError && !data.coursesLoading && !data.courses.length && !preferredCourse && <p className={secondary}>Chưa có khóa học phù hợp với vai trò hiện tại.</p>}
         <div className="flex gap-2">
@@ -178,15 +194,12 @@ export function CourseSearchDialog({ role, preferredCourse }: { role: CourseSear
       </form>
       {data.courseId > 0 && <SearchProfile profile={data.profile?.profile} role={role} error={data.profileError} retry={data.retryProfile} openConcept={openConcept} />}
       {role === "teacher" && !!data.profile?.index_failure_count && (
-        <details className={box}>
-          <summary className="cursor-pointer text-sm font-semibold text-amber-700 dark:text-amber-300">
-            {data.profile.index_failure_count} tài liệu cần kiểm tra lập chỉ mục
-          </summary>
-          <ul className={`my-2 space-y-1 ${secondary}`}>
+        <Disclosure className={`${box} text-amber-800 dark:text-amber-300`} icon={CircleAlert} title={`${data.profile.index_failure_count} tài liệu cần kiểm tra lập chỉ mục`}>
+          <ul className={`mb-2 space-y-1 ${secondary}`}>
             {data.profile.index_failures.map(source => <li key={source.content_id}>{source.title}</li>)}
           </ul>
           <Link className={action} href={`/lms/teacher/courses/${data.courseId}/content`}>Mở nội dung khóa học</Link>
-        </details>
+        </Disclosure>
       )}
       {data.pending && <p role="status" className={secondary}>Đang tra cứu trong khóa học…</p>}
       {data.error && <p role="alert" className={secondary}>{data.error}</p>}

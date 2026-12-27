@@ -1,6 +1,7 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { CodeXml, ExternalLink } from "lucide-react";
+import { Disclosure } from "@/components/lms/shared/Disclosure";
 import MarkdownRenderer from "@/components/markdown/MarkdownRenderer";
 import {
   formatReferenceTime,
@@ -77,12 +78,11 @@ export function GraphChunkCard({
       <div className="min-w-0 overflow-x-auto break-words">
         <MarkdownRenderer content={chunk.chunk_text} />
       </div>
-      <details className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-        <summary className="cursor-pointer">Văn bản đã lưu</summary>
-        <pre className="mt-2 whitespace-pre-wrap break-words font-mono">
+      <Disclosure title="Văn bản đã lưu" icon={CodeXml} className="mt-3 text-slate-600 dark:text-slate-400">
+        <pre className="whitespace-pre-wrap break-words font-mono text-xs">
           {chunk.chunk_text}
         </pre>
-      </details>
+      </Disclosure>
     </article>
   );
 }

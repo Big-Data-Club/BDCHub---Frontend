@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { GraphIndexInspector } from "./ai/GraphIndexInspector";
 import { GraphChunkCard } from "./ai/GraphChunkCard";
 import { ReferencePreview } from "@/components/lms/agent/ReferencePreview";
+import MarkdownRenderer from "@/components/markdown/MarkdownRenderer";
 import type { AIReference } from "@/types";
 import {
   X, Link2, BrainCircuit, Trash2,
@@ -547,7 +548,7 @@ function KnowledgeGraph({
                 {selectedNode.description && (
                   <div className="p-4 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 rounded-xl">
                     <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Mô tả khái niệm</p>
-                    <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">{selectedNode.description}</p>
+                    <MarkdownRenderer content={selectedNode.description} variant="chat" className="break-words" />
                   </div>
                 )}
                 {(() => {

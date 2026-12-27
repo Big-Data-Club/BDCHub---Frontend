@@ -106,16 +106,17 @@ test("denied or deleted material never resolves a navigation target", async () =
   await assert.rejects(mismatch(1771), /Source unavailable/);
 });
 
-test("preview hides denied excerpts and renders retrieved text without executing markup", () => {
+test("preview hides denied excerpts and renders Markdown without executing HTML", () => {
   const React = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
   const { sourceLoader } = require("./helpers/load-source.cjs");
   const Box = ({ children }) => React.createElement("div", null, children);
-  const reference = { title: "Source", content: "<script>private excerpt</script>", source_type: "material", content_id: 1771 };
+  const reference = { title: "Source", content: "**Figure**\n\n![Diagram](/diagram.png)\n\n<script>private excerpt</script>", source_type: "material", content_id: 1771 };
   const render = state => {
     const { ReferencePreview } = sourceLoader({
       "@/components/ui/dialog": Object.fromEntries(["Dialog", "DialogContent", "DialogHeader", "DialogTitle", "DialogDescription"].map(name => [name, Box])),
       "@/hooks/lms/agent/useReferencePreview": { useReferencePreview: () => state },
+      "katex/dist/katex.min.css": {},
     })("src/components/lms/agent/ReferencePreview.tsx");
     return renderToStaticMarkup(React.createElement(ReferencePreview, { reference, onClose() {} }));
   };
@@ -125,6 +126,8 @@ test("preview hides denied excerpts and renders retrieved text without executing
   assert.doesNotMatch(loading, /private excerpt|href=/);
   const allowed = render({ status: "ready", location: { courseTitle: "Course", sectionTitle: "Chapter", lessonTitle: "Lesson", href: "/lms/student/courses/27/learn?contentId=1771" } });
   assert.match(allowed, /Course → Chapter → Lesson/);
+  assert.match(allowed, /<strong>Figure<\/strong>/);
+  assert.match(allowed, /<img[^>]+alt="Diagram"/);
   assert.match(allowed, /&lt;script&gt;private excerpt&lt;\/script&gt;/);
   assert.doesNotMatch(allowed, /<script>/);
   assert.match(allowed, /target="_blank"/);
