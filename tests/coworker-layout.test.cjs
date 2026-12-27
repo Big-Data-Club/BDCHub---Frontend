@@ -12,14 +12,14 @@ test("Coworker splits, resizes and switches compact views without remounting con
       return props => React.createElement(React.Suspense, { fallback: options.loading() }, React.createElement(Component, props));
     };`,
     "next-auth/react": `export const useSession = () => ({status:'authenticated'});`,
-    "@/lib/tenant/navigation": `export const usePathname = () => '/lms/student/courses/27/learn'; export const useParams=()=>({courseId:'27'});`,
+    "@/lib/tenant/navigation": `export const usePathname = () => location.search ? '/lms/student' : '/lms/student/courses/27/learn'; export const useParams=()=>({courseId:'27'}); export const useRouter=()=>({}); export const useSearchParams=()=>new URLSearchParams();`,
     "sonner": `export const toast={info:()=>{}};`,
     "@/hooks/auth/useAuth": `const user={role:'ROLE_USER'}; export const useAuth=()=>({user});`,
     "@/hooks/common/usePageContext": `export const usePageContext=()=>null;`,
     "@/components/layout/Sidebar": `import React from 'react'; export default () => React.createElement('div', {'data-testid':'sidebar',style:{width:80,height:'100%'}});`,
     "@/components/layout/MobileNav": `import React from 'react'; export default () => React.createElement('div', {'data-testid':'mobile-nav'}, 'Navigation');`,
     "@/components/layout/Footer": `export default () => null;`,
-    "@/components/lms/shared": `export {LmsPageHeader} from '/src/components/lms/shared/LmsPageHeader.tsx'; export const PageLoader=()=>null; export const NavTabBar=()=>null;`,
+    "@/components/lms/shared": `export {LmsPageHeader} from '/src/components/lms/shared/LmsPageHeader.tsx'; export {GhostBtn} from '/src/components/lms/shared/Button.tsx'; export {GridBackground} from '/src/components/lms/shared/GridBackground.tsx'; export const PageLoader=()=>null; export const NavTabBar=()=>null;`,
     "@/components/lms/shared/BreadcrumbNav": `export const BreadcrumbNav=()=>null;`,
     "@/components/lms/student/CourseDetailProgressCard": `import React from 'react'; export const CourseDetailProgressCard=()=>React.createElement('div',{'data-testid':'progress'},'Progress');`,
     "@/components/user/UserAvatar": `export const UserAvatar=()=>null;`,
@@ -40,16 +40,24 @@ test("Coworker splits, resizes and switches compact views without remounting con
           sidebarOpen,setSidebarOpen,activeContent,setActiveContent:item=>{setActiveContent(item);setSidebarOpen(false)}
         }},children);
       }`,
+    "@/hooks/lms/agent/useAgentChat": `const messages = Array.from({length:30}, (_, i) => ({id:String(i), role:'assistant', content:'Reply '+i}));
+      export const useAgentChat=()=>({messages, chatMode:'standard'});`,
+    "./AgentMessageItem": `import React from 'react'; export const AgentMessageItem=({message})=>React.createElement('p', null, message.content);`,
+    "./ConversationSidebar": `export const ConversationSidebar=()=>null;`,
+    "./AgentConsoleSidebar": `export const AgentConsoleSidebar=()=>null;`,
+    "./CourseSearchDialog": `export const CourseSearchDialog=()=>null;`,
     "../lms/agent/AgentChatPanel": `import React from 'react';
+      import {AgentChatPanel as RealChatPanel} from '/src/components/lms/agent/AgentChatPanel.tsx';
       import {ChatModeSelector} from '/src/components/lms/agent/ChatModeSelector.tsx';
-      export function AgentChatPanel() {
+      function FixtureChatPanel() {
       React.useEffect(()=>{window.metrics.chatMounts++}, []);
       window.metrics.chatRenders++;
       const [mode,setMode]=React.useState('standard');
       return React.createElement('div',null,
         React.createElement(ChatModeSelector,{className:'mode-selector',currentMode:mode,onModeChange:setMode}),
         React.createElement('textarea', {'aria-label':'Chat draft',style:{width:'100%',height:100}}));
-    }`,
+      }
+      export const AgentChatPanel = location.search ? RealChatPanel : FixtureChatPanel;`,
     "../lms/agent/AgentNotebookPanel": `export const AgentNotebookPanel = () => null;`,
   };
   const entry = `
@@ -58,6 +66,7 @@ test("Coworker splits, resizes and switches compact views without remounting con
     import {CoworkerLayout} from '/src/components/layout/CoworkerLayout.tsx';
     import LmsContextShell from '/src/app/(learning)/lms/LmsContextShell.tsx';
     import CourseLayout from '/src/app/(learning)/lms/student/courses/[courseId]/layout.tsx';
+    import {StudentDashboardHeader} from '/src/components/lms/student/StudentDashboardHeader.tsx';
     import '/src/app/globals.css';
     window.metrics={chatMounts:0,chatRenders:0,pageMounts:0,iframeLoads:0,widthWrites:0};
     const write=Storage.prototype.setItem;
@@ -70,7 +79,13 @@ test("Coworker splits, resizes and switches compact views without remounting con
         <button>Read lesson</button><div style={{height:1500}}>Lesson content</div>
       </CourseLayout></LmsContextShell>;
     }
-    createRoot(document.getElementById('root')).render(<CoworkerLayout><Content/></CoworkerLayout>);
+    function Dashboard() {
+      return <StudentDashboardHeader focusCourse={{course_id:27, course_title:'Writing in the Sciences', progress_percent:45.45}}
+        focusRecommendation={null} totalCount={53} completedCount={9} inProgressCount={42} notStartedCount={2}
+        completedPercent={17} inProgressPercent={79} notStartedPercent={4} loadingEnrolled={false}
+        loadAllData={()=>{}} onNavigateToCourse={()=>{}} onNavigateToDiscover={()=>{}} />;
+    }
+    createRoot(document.getElementById('root')).render(<CoworkerLayout>{location.search ? <Dashboard/> : <Content/>}</CoworkerLayout>);
   `;
   const server = await createServer({
     root, configFile: false, cacheDir: "/tmp/bdc-coworker-vite-cache",
@@ -81,7 +96,7 @@ test("Coworker splits, resizes and switches compact views without remounting con
       })),
       { find: "@", replacement: path.join(root, "src") },
     ] },
-    optimizeDeps: { noDiscovery: true, include: ["react", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "@radix-ui/react-dialog"] },
+    optimizeDeps: { noDiscovery: true, include: ["react", "react-dom", "react-dom/client", "react/jsx-runtime", "react/jsx-dev-runtime", "@radix-ui/react-dialog", "@radix-ui/react-tooltip"] },
     esbuild: { jsx: "automatic" },
     server: { host: "127.0.0.1", port: 0, hmr: false },
     plugins: [{
@@ -215,6 +230,31 @@ test("Coworker splits, resizes and switches compact views without remounting con
     await expect(blocked.getByRole("complementary", { name: "AI Cowork" })).toBeVisible();
     await blocked.getByRole("separator").press("ArrowLeft");
     await expect(blocked.getByRole("separator")).toHaveAttribute("aria-valuenow", "470");
+
+    const dashboard = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    await dashboard.goto(`${base}?dashboard`);
+    const heading = dashboard.getByRole("heading", { name: "Tổng quan học tập" });
+    const progress = dashboard.getByRole("heading", { name: "Tiến độ khóa học" });
+    await expect(heading).toBeVisible();
+    expect((await progress.boundingBox()).x).toBeGreaterThan((await heading.boundingBox()).x);
+    await dashboard.getByRole("button", { name: "AI Cowork", exact: true }).click();
+    const resize = dashboard.getByRole("separator");
+    await resize.press("End");
+    await expect(resize).toHaveAttribute("aria-valuenow", "600");
+    expect((await progress.boundingBox()).y).toBeGreaterThan((await heading.boundingBox()).y + (await heading.boundingBox()).height);
+    expect((await heading.boundingBox()).width).toBeGreaterThan(600);
+    const toolbar = dashboard.getByRole("group", { name: "Công cụ hội thoại" });
+    const scrollArea = dashboard.getByText("Reply 0", { exact: true }).locator("xpath=ancestor::*[contains(@class,'overflow-y-auto')][1]");
+    await expect(toolbar).toBeVisible();
+    const toolbarBounds = await toolbar.boundingBox();
+    expect((await scrollArea.boundingBox()).y).toBeGreaterThanOrEqual(toolbarBounds.y + toolbarBounds.height - 1);
+    await scrollArea.evaluate(element => { element.scrollTop = 0; });
+    await expect(dashboard.getByText("Reply 0", { exact: true })).toBeInViewport();
+    await scrollArea.evaluate(element => { element.scrollTop = 250; });
+    expect((await toolbar.boundingBox()).y).toBe(toolbarBounds.y);
+    await resize.press("Home");
+    await expect(resize).toHaveAttribute("aria-valuenow", "320");
+    expect(await toolbar.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
   } finally {
     await browser?.close();
     await server.close();

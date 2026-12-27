@@ -44,11 +44,11 @@ export function StudentDashboardHeader({
   onNavigateToDiscover,
 }: StudentDashboardHeaderProps) {
   return (
-    <div className="relative w-full overflow-hidden border-b border-slate-200/80 dark:border-blue-500/15 bg-white/20 dark:bg-[#070E1C]/20 backdrop-blur-xs py-4 md:py-5">
+    <div className="@container/dashboard-header relative w-full overflow-hidden border-b border-slate-200/80 dark:border-blue-500/15 bg-white/20 dark:bg-[#070E1C]/20 backdrop-blur-xs py-4 md:py-5">
       <GridBackground />
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6 w-full">
-        <div className="min-w-0 flex-1 lg:max-w-md">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 gap-6 px-4 @lg/dashboard-header:px-6 @5xl/dashboard-header:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] @5xl/dashboard-header:items-center @5xl/dashboard-header:px-8">
+        <div className="min-w-0">
           <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
             Tổng quan học tập
           </h1>
@@ -67,7 +67,7 @@ export function StudentDashboardHeader({
           </div>
         </div>
 
-        <div className="w-full lg:max-w-2xl xl:max-w-3xl flex-shrink-0">
+        <div className="min-w-0">
           <CourseProgressAndGoalCard
             focusCourse={focusCourse}
             focusRecommendation={focusRecommendation}

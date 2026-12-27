@@ -88,7 +88,7 @@ export default function StudentDashboard() {
       </div>
 
       {/* ── Content Container (Middle and Bottom) ── */}
-      <div ref={contentRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8 flex-grow">
+      <div ref={contentRef} className="@container/dashboard max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-8 flex-grow">
         {/* ── Error alert ── */}
         {error && <Alert type="error">{error}</Alert>}
         {currentCourse?.course_status === "ARCHIVED" && (
@@ -98,9 +98,8 @@ export default function StudentDashboard() {
         )}
 
         {/* ── Dashboard Layout ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* ── Left Column: Main Area (lg:col-span-8) ── */}
-          <div className="lg:col-span-8 space-y-8 min-w-0 order-last">
+        <div className="grid grid-cols-1 @5xl/dashboard:grid-cols-12 gap-8 items-start">
+          <div className="@5xl/dashboard:col-span-8 space-y-8 min-w-0 order-last">
             <StudentCourseAnalytics
               selectedCourseId={selectedCourseId}
               currentCourseTitle={currentCourse?.course_title}
@@ -118,8 +117,7 @@ export default function StudentDashboard() {
             />
           </div>
 
-          {/* ── Right Column: Sidebar (lg:col-span-4) ── */}
-          <div className="lg:col-span-4 space-y-6 min-w-0 order-first lg:sticky lg:top-20">
+          <div className="@5xl/dashboard:col-span-4 space-y-6 min-w-0 order-first @5xl/dashboard:sticky @5xl/dashboard:top-20">
             <StudentCourseSidebar
               acceptedEnrollments={acceptedEnrollments}
               filteredAndSortedEnrollments={filteredAndSortedEnrollments}
